@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import jakarta.validation.Valid;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.LoginDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RegisterDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.UserResponseDTO;
@@ -21,12 +22,12 @@ public class AuthController {
 	AuthService authService;
 	
 	@PostMapping("/register")
-	public ResponseEntity<UserResponseDTO> Register(@RequestBody RegisterDTO rdto) {
+	public ResponseEntity<UserResponseDTO> Register(@Valid @RequestBody RegisterDTO rdto) {
 		return new ResponseEntity<UserResponseDTO>(authService.Register(rdto), HttpStatus.CREATED);
 	}
 	
 	@PostMapping("/login")
-	public ResponseEntity<UserResponseDTO> Login(@RequestBody LoginDTO ldto) {
+	public ResponseEntity<UserResponseDTO> Login(@Valid @RequestBody LoginDTO ldto) {
 		return new ResponseEntity<UserResponseDTO>(authService.Login(ldto), HttpStatus.ACCEPTED);
 	}
 }
