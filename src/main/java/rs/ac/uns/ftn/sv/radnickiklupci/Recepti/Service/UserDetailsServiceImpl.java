@@ -17,8 +17,9 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 	AccountRepository accountRepository;
 	
 	@Override
+	// Možda piše username, ali je u pitanju email
 	public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-		Optional<Account> ret = accountRepository.findByUsername(username);
+		Optional<Account> ret = accountRepository.findByEmail(username);
 		
 		if (!ret.isEmpty()) {
 			return org.springframework.security.core.userdetails.User
