@@ -2,12 +2,14 @@ package rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain;
 
 import java.io.Serializable;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
 public class Account implements Serializable {
@@ -15,7 +17,9 @@ public class Account implements Serializable {
 	@Id
 	@GeneratedValue(strategy=GenerationType.TABLE)
 	private Long id;
+	@Column(unique=true, nullable=false)
 	private String email;
+	@Column(unique=true, nullable=false)
 	private String username;
 	private UserType userType;
 	private String region = "";
