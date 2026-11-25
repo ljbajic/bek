@@ -39,10 +39,10 @@ public class AuthService {
 		Map<String, String> errors = new LinkedHashMap<String, String>();
 		
 		if (accountRepository.existsByEmailIgnoreCase(rdto.email)) {
-			errors.put("email", "Email already in use");
+			errors.put("email", "inUse");
 		}
 		if (accountRepository.existsByUsernameIgnoreCase(rdto.username)) {
-			errors.put("username", "Username already in use");
+			errors.put("username", "inUse");
 		}
 		if (!errors.isEmpty()) {
 			throw new BadFormException("Registration failed", errors);
