@@ -31,7 +31,7 @@ public class JWTTokenUtil {
 	}
 	
 	public synchronized String generateToken(String username, String role) {
-		String payload = encoder.encodeToString(String.format("{\"username\": %s, \"role\": %s}", username, role).getBytes());
+		String payload = encoder.encodeToString(String.format("{\"username\": \"%s\", \"role\": \"%s\"}", username, role).getBytes());
 		String forSigning = HEADER + '.' + payload;
 		byte[] rawHmac = this.mac.doFinal(forSigning.getBytes(StandardCharsets.UTF_8));
 		String signature = encoder.encodeToString(rawHmac);
