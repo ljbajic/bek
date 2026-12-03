@@ -10,6 +10,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 import rs.ac.uns.ftn.sv.radnickiklupci.Exceptions.BadFormException;
 
@@ -35,6 +36,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleBadCredentials(BadCredentialsException ex) {
     	return new ResponseEntity<ApiError>(HttpStatus.UNAUTHORIZED);
     }
-    
-    
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ApiError> handleResponseStatus(ResponseStatusException ex) {
+    	return new ResponseEntity<ApiError>(
+    			new ApiError(ex.getReason(), Map.of()),
+    			ex.getStatusCode());
+    }
 }

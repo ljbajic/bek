@@ -3,6 +3,8 @@ package rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Account;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.UserType;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public class UserResponseDTO {
 	private Long id;
 	private String email;
@@ -16,6 +18,7 @@ public class UserResponseDTO {
 	public UserResponseDTO() {}
 	
 	public UserResponseDTO(Account account) {
+		this.id = account.getId();
 		this.email = account.getEmail();
 		this.username = account.getUsername();
 		this.userType = account.getUserType();
@@ -59,6 +62,7 @@ public class UserResponseDTO {
 	public void setBiography(String biography) {
 		this.biography = biography;
 	}
+	@JsonProperty("JWT")
 	public String getJWT() {
 		return jwt;
 	}
