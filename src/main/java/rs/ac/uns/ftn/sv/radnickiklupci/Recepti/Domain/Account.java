@@ -1,14 +1,18 @@
 package rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain;
 
 import java.io.Serializable;
+import java.util.Collection;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.UniqueConstraint;
 
 @Entity
@@ -22,9 +26,14 @@ public class Account implements Serializable {
 	@Column(unique=true, nullable=false)
 	private String username;
 	private UserType userType;
+	@Column(length = 64)
 	private String region = "";
+	@Column(length = 1024)
 	private String biography = "";
 	private String password; // hešovana
+	@OneToMany(mappedBy = "author", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+	private Collection<Recipe> recipes;
+	private Integer recipeCount;
 	
 	public Account() {}
 
