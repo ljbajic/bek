@@ -25,7 +25,7 @@ public class Account implements Serializable {
 	private String email;
 	@Column(unique=true, nullable=false)
 	private String username;
-	private String imageLocation;
+	private String profilePictureExtension;
 	private UserType userType;
 	@Column(length = 64)
 	private String region = "";
@@ -95,11 +95,11 @@ public class Account implements Serializable {
 		this.password = password;
 	}
 
-	public String getImageLocation() {
-		return imageLocation;
+	public String getProfilePictureExtension() {
+		return profilePictureExtension;
 	}
 
-	public void setImageLocation(String imageLocation) {
-		this.imageLocation = imageLocation;
+	public void setProfilePictureExtension(String profilePictureExtension) {
+		this.profilePictureExtension = profilePictureExtension;
 	}
 }
