@@ -1,10 +1,14 @@
 package rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Service;
 
+import java.io.FileNotFoundException;
+import java.net.MalformedURLException;
 import java.util.Collection;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.annotation.PostConstruct;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.PublicUserResponseDTO;
@@ -20,6 +24,21 @@ public class UserService {
 	@Autowired AccountRepository accountRepository;
 	@Autowired RecipeRepository recipeRepository;
 	@Autowired FavoriteRecipeRepository favoriteRecipeRepository;
+	
+	@Autowired FileStorageService fileStorageService;
+	
+	// Temporary for testing
+	@PostConstruct
+	public void setupLjbajic() {
+		Optional<Account> acc = accountRepository.findByUsername("ljbajic");
+		if (!acc.isEmpty()) {
+			Account account = acc.get();
+			account.setBiography("Collection<Recipe> popular = recipeRepository.findTop5ByAccountOrderByRatingDesc(account);Collection<Recipe> popular = recipeRepository.findTop5ByAccountOrderByRatingDesc(account);Collection<Recipe> popular = recipeRepository.findTop5ByAccountOrderByRatingDesc(account);Collection<Recipe> popular = recipeRepository.findTop5ByAccountOrderByRatingDesc(account);Collection<Recipe> popular = recipeRepository.findTop5ByAccountOrderByRatingDesc(account);Collection<Recipe> popular = recipeRepository.findTop5ByAccountOrderByRatingDesc(account);");
+			account.setRegion("Vojvodina");
+			accountRepository.save(account);
+			accountRepository.flush();
+		}
+	}
 	
 	public PublicUserResponseDTO getAccount(String username, boolean showPrivateInfo) {
 		Optional<Account> acc = accountRepository.findByUsername(username);
@@ -39,5 +58,36 @@ public class UserService {
 				return dto;
 			}
 		}
+	}
+	
+	public Resource getProfilePicture(String username) throws MalformedURLException {
+		try {
+			if (username.contains(".")) {
+				throw new FileNotFoundException();
+			}
+			String extension = accountRepository.findByUsername(username).get().getProfilePictureExtension();
+			return fileStorageService.load("profilepics", username + "." + extension);
+		} catch (FileNotFoundException e) {
+			try {
+				return fileStorageService.load("defaults", "profilepic.jpg");				
+			} catch (FileNotFoundException e2) {
+				// ne može baš da se desi al aj kad sam već tu
+				return null;
+			}
+		}
+	}
+	
+	public boolean setProfilePicture(String username, MultipartFile file) {
+		String[] parts = file.getOriginalFilename().split("\\.");
+		String extension = parts[parts.length - 1];
+		Account acc = accountRepository.findByUsername(username).get();
+		acc.setProfilePictureExtension(extension);
+		accountRepository.save(acc);
+		return fileStorageService.store("profilepics", username + "." + extension, file);
+	}
+	
+	public boolean removeProfilePicture(String username) {
+		String extension = accountRepository.findByUsername(username).get().getProfilePictureExtension();
+		return fileStorageService.delete("profilepics", username + "." + extension);
 	}
 }
