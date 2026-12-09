@@ -1,6 +1,7 @@
 package rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs;
 
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Account;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.FavoriteRecipe;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Recipe;
 
 import java.util.Collection;
@@ -28,6 +29,11 @@ public class PublicUserResponseDTO {
 		
 		this.popular = popular.stream().map(RecipeCardDTO::new).toList();
 		this.recent = recent.stream().map(RecipeCardDTO::new).toList();
+	}
+	
+	public PublicUserResponseDTO(Account account, Long recipeCount, Collection<Recipe> popular, Collection<Recipe> recent, Collection<FavoriteRecipe> favorite) {
+		this(account, recipeCount, popular, recent);
+		this.favorite = favorite.stream().map(RecipeCardDTO::new).toList();
 	}
 	
 	public Long getId() {

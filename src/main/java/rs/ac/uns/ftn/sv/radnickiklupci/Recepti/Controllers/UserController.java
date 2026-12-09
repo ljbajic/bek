@@ -23,8 +23,8 @@ public class UserController {
 	UserService userService;
 	
 	@GetMapping("/{username}")
-	public ResponseEntity<PublicUserResponseDTO> viewAccount(@PathVariable String username) {
-		PublicUserResponseDTO response = userService.getAccount(username);
+	public ResponseEntity<PublicUserResponseDTO> viewAccount(@PathVariable String username, Authentication auth) {
+		PublicUserResponseDTO response = userService.getAccount(username, auth.getName() == username);
 		
 		if (response == null) {
 			return new ResponseEntity<PublicUserResponseDTO>(HttpStatus.NOT_FOUND);

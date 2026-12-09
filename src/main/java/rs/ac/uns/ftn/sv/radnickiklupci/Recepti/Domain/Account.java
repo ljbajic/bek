@@ -32,8 +32,10 @@ public class Account implements Serializable {
 	@Column(length = 1024)
 	private String biography = "";
 	private String password; // hešovana
-	@OneToMany(mappedBy = "author", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+	@OneToMany(mappedBy = "author", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
 	private Collection<Recipe> recipes;
+	@OneToMany(mappedBy = "user", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
+	private Collection<FavoriteRecipe> favorites;
 	
 	public Account() {}
 

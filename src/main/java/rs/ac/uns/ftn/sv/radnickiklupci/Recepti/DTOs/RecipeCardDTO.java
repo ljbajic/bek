@@ -1,5 +1,6 @@
 package rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs;
 
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.FavoriteRecipe;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Recipe;
 
 public class RecipeCardDTO {
@@ -15,5 +16,9 @@ public class RecipeCardDTO {
 		this.name = recipe.getTitle();
 		this.averageRating = recipe.getRating();
 		this.imageUrl = recipe.getRecipeImage();
+	}
+	
+	public RecipeCardDTO(FavoriteRecipe recipe) {
+		this(recipe.getRecipe());
 	}
 }
