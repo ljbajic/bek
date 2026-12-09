@@ -25,6 +25,7 @@ public class Account implements Serializable {
 	private String email;
 	@Column(unique=true, nullable=false)
 	private String username;
+	private String imageLocation;
 	private UserType userType;
 	@Column(length = 64)
 	private String region = "";
@@ -33,7 +34,6 @@ public class Account implements Serializable {
 	private String password; // hešovana
 	@OneToMany(mappedBy = "author", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
 	private Collection<Recipe> recipes;
-	private Integer recipeCount;
 	
 	public Account() {}
 
@@ -91,5 +91,13 @@ public class Account implements Serializable {
 
 	public void setPassword(String password) {
 		this.password = password;
+	}
+
+	public String getImageLocation() {
+		return imageLocation;
+	}
+
+	public void setImageLocation(String imageLocation) {
+		this.imageLocation = imageLocation;
 	}
 }

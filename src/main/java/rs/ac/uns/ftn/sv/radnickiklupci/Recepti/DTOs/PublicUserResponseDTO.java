@@ -8,6 +8,7 @@ import java.util.Collection;
 public class PublicUserResponseDTO {
 	private Long id;
 	private String username;
+	private String image;
 	private String region = "";
 	private String biography = "";
 	private Long recipeCount = 0L;
@@ -20,6 +21,7 @@ public class PublicUserResponseDTO {
 	public PublicUserResponseDTO(Account account, Long recipeCount, Collection<Recipe> popular, Collection<Recipe> recent) {
 		this.id = account.getId();
 		this.username = account.getUsername();
+		this.image = account.getImageLocation();
 		this.region = account.getRegion();
 		this.biography = account.getBiography();
 		this.recipeCount = recipeCount;
@@ -75,5 +77,21 @@ public class PublicUserResponseDTO {
 
 	public void setFavorite(Collection<RecipeCardDTO> favorite) {
 		this.favorite = favorite;
+	}
+
+	public String getImage() {
+		return image;
+	}
+
+	public void setImage(String image) {
+		this.image = image;
+	}
+
+	public Long getRecipeCount() {
+		return recipeCount;
+	}
+
+	public void setRecipeCount(Long recipeCount) {
+		this.recipeCount = recipeCount;
 	}	
 }
