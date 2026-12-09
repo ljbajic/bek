@@ -11,6 +11,12 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import java.util.HashSet;
+import java.util.Set;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.JoinTable;
 
 @Entity
 public class Recipe implements Serializable {
@@ -26,6 +32,21 @@ public class Recipe implements Serializable {
 	private Double rating; // kontam da je bolje da se ažurira kad se da nova ocena nego da se svaki put računa
 	private Date creationDate;
 	private String recipeImage;
+	@ManyToMany(fetch = FetchType.LAZY)
+	@JoinTable(
+    	name = "recipe_type_assignments",
+    	joinColumns = @JoinColumn(name = "recipe_id"),
+    	inverseJoinColumns = @JoinColumn(name = "recipe_type_id"))
+	private Set<RecipeType> types = new HashSet<>();
+
+	@OneToMany(
+    	mappedBy = "recipe",
+    	cascade = CascadeType.ALL,
+    	orphanRemoval = true)
+	private Set<RecipeIngredient> ingredients = new HashSet<>();
+
+	@Column(name = "preparation_time_minutes")
+	private Integer preparationTimeMinutes;
 	
 	public Recipe() {}
 
@@ -75,5 +96,29 @@ public class Recipe implements Serializable {
 
 	public void setRecipeImage(String recipeImage) {
 		this.recipeImage = recipeImage;
+	}
+
+	public Set<RecipeType> getTypes() {
+		return types;
+	}
+
+	public void setTypes(Set<RecipeType> types) {
+		this.types = types;
+	}
+
+	public Set<RecipeIngredient> getIngredients() {
+		return ingredients;
+	}
+
+	public void setIngredients(Set<RecipeIngredient> ingredients) {
+		this.ingredients = ingredients;
+	}
+
+	public Integer getPreparationTimeMinutes() {
+		return preparationTimeMinutes;
+	}
+
+	public void setPreparationTimeMinutes(Integer preparationTimeMinutes) {
+		this.preparationTimeMinutes = preparationTimeMinutes;
 	}
 }
