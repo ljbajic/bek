@@ -117,7 +117,21 @@ public class RecipeSearchService {
     }
 
     private void validate(RecipeSearchRequest request) {
-        
+        if (request.maxMissingIngredients() != null
+                && request.maxMissingIngredients() < 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "maxMissingIngredients must be zero or greater");
+        }
+
+        if (request.ingredientSource() != null
+                && request.ingredientSource()
+                        != RecipeSearchRequest.IngredientSource.NONE
+                && request.maxMissingIngredients() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "maxMissingIngredients is required for ingredient search");
+        }
 
         Integer min = request.minPreparationTime() == null
                 ? null
