@@ -82,7 +82,7 @@ public class UserController {
 	@DeleteMapping("/{username}/profilePicture")
 	@PreAuthorize("#username == authentication.name")
 	public ResponseEntity<String> removeProfilePicture(@PathVariable String username, Authentication authentication) {
-		if (username != authentication.getName()) {
+		if (!authentication.getName().equals(username)) {
 			return new ResponseEntity<String>(HttpStatus.UNAUTHORIZED);
 		}
 		
