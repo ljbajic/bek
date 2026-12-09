@@ -33,7 +33,7 @@ public class UserController {
 	@Autowired UserService userService;
 	
 	@GetMapping("/{username}")
-	public ResponseEntity<PublicUserResponseDTO> viewAccount(@PathVariable String username, Authentication auth) {
+	public ResponseEntity<PublicUserResponseDTO> getAccount(@PathVariable String username, Authentication auth) {
 		PublicUserResponseDTO response = userService.getAccount(username, auth.getName() == username);
 		
 		if (response == null) {
@@ -46,8 +46,15 @@ public class UserController {
 	@PostMapping("/{username}")
     @PreAuthorize("#username == authentication.name")
 	public ResponseEntity<Account> editAccount(@PathVariable String username, @RequestBody Account user, Authentication authentication) {
-		return new ResponseEntity<Account>(user, HttpStatus.OK);
-		//return new ResponseEntity<String>("Hello"+username + ", are you " + authentication.getName(), HttpStatus.OK);
+		if (!authentication.getName().equals(username)) {
+			return new ResponseEntity<Account>(HttpStatus.UNAUTHORIZED);
+		}
+		
+		user = userService.editAccount(user);
+		if (user != null) {
+			return ResponseEntity.ok(user);
+		}
+		return ResponseEntity.internalServerError().build();
 	}
 	
 	@GetMapping(value="/{username}/profilePicture")

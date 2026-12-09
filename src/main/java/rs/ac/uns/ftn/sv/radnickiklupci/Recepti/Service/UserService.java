@@ -3,6 +3,8 @@ package rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Service;
 import java.io.FileNotFoundException;
 import java.net.MalformedURLException;
 import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.annotation.PostConstruct;
+import rs.ac.uns.ftn.sv.radnickiklupci.Exceptions.BadFormException;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.PublicUserResponseDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Account;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.FavoriteRecipe;
@@ -58,6 +61,30 @@ public class UserService {
 				return dto;
 			}
 		}
+	}
+	
+	public Account editAccount(Account account) throws BadFormException {
+		String region = account.getRegion();
+		String bio = account.getBiography();
+		
+		Map<String, String> errors = new LinkedHashMap<String, String>();
+		
+		if (region.length() > 64) {
+			errors.put("region", "maxlength");
+		}
+		if (bio.length() > 1024) {
+			errors.put("biography", "maxlength");
+		}
+		if (!errors.isEmpty()) {
+			throw new BadFormException("Account edit failed", errors);
+		}
+		
+		Optional<Account> optionalAcc = accountRepository.findByUsername(account.getUsername());
+		if (optionalAcc.isEmpty()) return null;
+		Account actual = optionalAcc.get();
+		actual.setRegion(account.getRegion());
+		actual.setBiography(account.getBiography());
+		return accountRepository.save(actual);
 	}
 	
 	public Resource getProfilePicture(String username) throws MalformedURLException {
