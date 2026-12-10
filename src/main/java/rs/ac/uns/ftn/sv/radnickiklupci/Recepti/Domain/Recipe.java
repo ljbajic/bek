@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.Date;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -47,6 +48,9 @@ public class Recipe implements Serializable {
 
 	@Column(name = "preparation_time_minutes")
 	private Integer preparationTimeMinutes;
+
+	@Embedded
+	private RecipeOrigin origin;
 	
 	public Recipe() {}
 
@@ -120,5 +124,13 @@ public class Recipe implements Serializable {
 
 	public void setPreparationTimeMinutes(Integer preparationTimeMinutes) {
 		this.preparationTimeMinutes = preparationTimeMinutes;
+	}
+
+	public RecipeOrigin getOrigin() {
+		return origin;
+	}
+
+	public void setOrigin(RecipeOrigin origin) {
+		this.origin = origin;
 	}
 }
