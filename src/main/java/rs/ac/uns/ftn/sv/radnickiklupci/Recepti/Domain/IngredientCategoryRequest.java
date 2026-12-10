@@ -1,0 +1,90 @@
+package rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain;
+
+import java.io.Serializable;
+import java.time.Instant;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "ingredient_category_requests")
+public class IngredientCategoryRequest implements Serializable {
+	private static final long serialVersionUID = 5639173401886249760L;
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
+
+	@Column(name = "proposed_name", nullable = false)
+	private String proposedName;
+
+	@Column(length = 500)
+	private String description;
+
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "ingredient_id", nullable = false)
+	private Ingredient ingredient;
+
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "requested_by_id", nullable = false)
+	private Account requestedBy;
+
+	@Column(name = "created_at", nullable = false)
+	private Instant createdAt;
+
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false)
+	private CategoryRequestStatus status = CategoryRequestStatus.PENDING;
+
+	public IngredientCategoryRequest() {}
+
+	public IngredientCategoryRequest(
+			String proposedName,
+			String description,
+			Ingredient ingredient,
+			Account requestedBy,
+			Instant createdAt) {
+		this.proposedName = proposedName;
+		this.description = description;
+		this.ingredient = ingredient;
+		this.requestedBy = requestedBy;
+		this.createdAt = createdAt;
+	}
+
+	public Long getId() {
+		return id;
+	}
+
+	public String getProposedName() {
+		return proposedName;
+	}
+
+	public String getDescription() {
+		return description;
+	}
+
+	public Ingredient getIngredient() {
+		return ingredient;
+	}
+
+	public Account getRequestedBy() {
+		return requestedBy;
+	}
+
+	public Instant getCreatedAt() {
+		return createdAt;
+	}
+
+	public CategoryRequestStatus getStatus() {
+		return status;
+	}
+}
