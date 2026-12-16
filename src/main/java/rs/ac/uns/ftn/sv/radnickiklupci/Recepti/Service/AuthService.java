@@ -72,4 +72,19 @@ public class AuthService {
 		urdto.setJWT(token);
 		return urdto;
 	}
+	
+	public Boolean changePassword(String username, ChangePasswordDTO cpdto) {
+		Optional<Account> oAcc = accountRepository.findByUsername(username);
+		if (oAcc.isEmpty()) {
+			throw new AuthenticationCredentialsNotFoundException("Username not found");
+		}
+		Account acc = oAcc.get(); 
+		
+		UsernamePasswordAuthenticationToken authReq = new UsernamePasswordAuthenticationToken(acc.getEmail(), cpdto.oldPassword());
+		Authentication auth = authenticationManager.authenticate(authReq);
+		
+		acc.setPassword(passwordEncoder.encode(cpdto.newPassword()));
+		accountRepository.save(acc);
+		return true;
+	}
 }
