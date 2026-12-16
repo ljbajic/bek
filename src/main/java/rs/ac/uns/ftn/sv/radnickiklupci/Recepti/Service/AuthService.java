@@ -2,21 +2,20 @@ package rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Service;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
-
 import rs.ac.uns.ftn.sv.radnickiklupci.Exceptions.BadFormException;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.JWTTokenUtil;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.ChangePasswordDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.LoginDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RegisterDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.UserResponseDTO;
