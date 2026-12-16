@@ -18,4 +18,6 @@ public interface UserNotificationRepository
     Optional<UserNotification> findByIdAndRecipient_Username(
             Long id,
             String username);
+
+    long countByRecipient_UsernameAndReadAtIsNull(String username);
 }

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.PageResponse;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.UnreadNotificationCountDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.UserNotificationDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Service.UserNotificationService;
 
@@ -41,11 +42,26 @@ public class NotificationController {
                 authenticatedUsername(authentication), pageable);
     }
 
+    @GetMapping("/unread-count")
+    public UnreadNotificationCountDTO unreadCount(
+            Authentication authentication) {
+        return notificationService.unreadCount(
+                authenticatedUsername(authentication));
+    }
+
     @PatchMapping("/{notificationId}/read")
     public UserNotificationDTO markAsRead(
             @PathVariable Long notificationId,
             Authentication authentication) {
         return notificationService.markAsRead(
+                authenticatedUsername(authentication), notificationId);
+    }
+
+    @PatchMapping("/{notificationId}/unread")
+    public UserNotificationDTO markAsUnread(
+            @PathVariable Long notificationId,
+            Authentication authentication) {
+        return notificationService.markAsUnread(
                 authenticatedUsername(authentication), notificationId);
     }
 

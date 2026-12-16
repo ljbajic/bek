@@ -15,28 +15,26 @@ import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.ContentReport;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.NotificationType;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.ReportStatus;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.ReportTargetType;
-import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.UserNotification;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.AccountRepository;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.ContentReportRepository;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.RecipeRepository;
-import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.UserNotificationRepository;
 
 @Service
 public class ContentReportService {
     private final ContentReportRepository reportRepository;
     private final AccountRepository accountRepository;
     private final RecipeRepository recipeRepository;
-    private final UserNotificationRepository notificationRepository;
+    private final UserNotificationService notificationService;
 
     public ContentReportService(
             ContentReportRepository reportRepository,
             AccountRepository accountRepository,
             RecipeRepository recipeRepository,
-            UserNotificationRepository notificationRepository) {
+            UserNotificationService notificationService) {
         this.reportRepository = reportRepository;
         this.accountRepository = accountRepository;
         this.recipeRepository = recipeRepository;
-        this.notificationRepository = notificationRepository;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -54,7 +52,17 @@ public class ContentReportService {
         report.setReporter(reporter);
         report.setStatus(ReportStatus.NEW);
 
-        return ContentReportDTO.from(reportRepository.save(report));
+        ContentReport savedReport = reportRepository.save(report);
+
+        notificationService.notifyAdmins(
+                NotificationType.CONTENT_REPORT_CREATED,
+                "New content report",
+                reporter.getUsername() + " reported " + savedReport.getTargetType()
+                        + " #" + savedReport.getTargetId() + ".",
+                "CONTENT_REPORT",
+                savedReport.getId());
+
+        return ContentReportDTO.from(savedReport);
     }
 
     @Transactional(readOnly = true)
@@ -132,13 +140,13 @@ public class ContentReportService {
                 ? "accepted"
                 : "rejected";
 
-        notificationRepository.save(new UserNotification(
-            report.getReporter(),
-            NotificationType.REPORT_STATUS_CHANGED,
-            "Report status updated",
-            "Your report #" + report.getId() + " was " + statusText + ".",
-            "CONTENT_REPORT",
-            report.getId()));
+        notificationService.notifyUser(
+                report.getReporter(),
+                NotificationType.REPORT_STATUS_CHANGED,
+                "Report status updated",
+                "Your report #" + report.getId() + " was " + statusText + ".",
+                "CONTENT_REPORT",
+                report.getId());
 
         return ContentReportDTO.from(savedReport);
     }

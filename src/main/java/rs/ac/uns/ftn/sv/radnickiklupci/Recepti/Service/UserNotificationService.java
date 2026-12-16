@@ -8,17 +8,25 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.PageResponse;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.UnreadNotificationCountDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.UserNotificationDTO;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Account;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.NotificationType;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.UserNotification;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.UserType;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.AccountRepository;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.UserNotificationRepository;
 
 @Service
 public class UserNotificationService {
     private final UserNotificationRepository notificationRepository;
+    private final AccountRepository accountRepository;
 
     public UserNotificationService(
-            UserNotificationRepository notificationRepository) {
+            UserNotificationRepository notificationRepository,
+            AccountRepository accountRepository) {
         this.notificationRepository = notificationRepository;
+        this.accountRepository = accountRepository;
     }
 
     @Transactional(readOnly = true)
@@ -32,16 +40,74 @@ public class UserNotificationService {
         return PageResponse.from(notifications);
     }
 
+    @Transactional(readOnly = true)
+    public UnreadNotificationCountDTO unreadCount(String username) {
+        return new UnreadNotificationCountDTO(
+                notificationRepository
+                        .countByRecipient_UsernameAndReadAtIsNull(username));
+    }
+
     @Transactional
     public UserNotificationDTO markAsRead(String username, Long notificationId) {
-        UserNotification notification = notificationRepository
-                .findByIdAndRecipient_Username(notificationId, username)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Notification was not found."));
+        UserNotification notification = findNotification(username, notificationId);
 
         notification.markAsRead();
         return UserNotificationDTO.from(
                 notificationRepository.save(notification));
+    }
+
+    @Transactional
+    public UserNotificationDTO markAsUnread(
+            String username,
+            Long notificationId) {
+        UserNotification notification = findNotification(username, notificationId);
+
+        notification.markAsUnread();
+        return UserNotificationDTO.from(
+                notificationRepository.save(notification));
+    }
+
+    @Transactional
+    public UserNotificationDTO notifyUser(
+            Account recipient,
+            NotificationType type,
+            String title,
+            String message,
+            String relatedEntityType,
+            Long relatedEntityId) {
+        return UserNotificationDTO.from(notificationRepository.save(
+                new UserNotification(
+                        recipient,
+                        type,
+                        title,
+                        message,
+                        relatedEntityType,
+                        relatedEntityId)));
+    }
+
+    @Transactional
+    public void notifyAdmins(
+            NotificationType type,
+            String title,
+            String message,
+            String relatedEntityType,
+            Long relatedEntityId) {
+        for (Account admin : accountRepository.findByUserType(UserType.ADMIN)) {
+            notificationRepository.save(new UserNotification(
+                    admin,
+                    type,
+                    title,
+                    message,
+                    relatedEntityType,
+                    relatedEntityId));
+        }
+    }
+
+    private UserNotification findNotification(String username, Long id) {
+        return notificationRepository
+                .findByIdAndRecipient_Username(id, username)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Notification was not found."));
     }
 }

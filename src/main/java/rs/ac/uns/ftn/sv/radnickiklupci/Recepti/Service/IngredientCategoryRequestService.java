@@ -14,6 +14,7 @@ import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.CategoryRequestDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Account;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Ingredient;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.IngredientCategoryRequest;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.NotificationType;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.AccountRepository;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.IngredientCategoryRepository;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.IngredientCategoryRequestRepository;
@@ -25,16 +26,19 @@ public class IngredientCategoryRequestService {
 	private final IngredientRepository ingredientRepository;
 	private final IngredientCategoryRepository ingredientCategoryRepository;
 	private final AccountRepository accountRepository;
+	private final UserNotificationService notificationService;
 
 	public IngredientCategoryRequestService(
 			IngredientCategoryRequestRepository requestRepository,
 			IngredientRepository ingredientRepository,
 			IngredientCategoryRepository ingredientCategoryRepository,
-			AccountRepository accountRepository) {
+			AccountRepository accountRepository,
+			UserNotificationService notificationService) {
 		this.requestRepository = requestRepository;
 		this.ingredientRepository = ingredientRepository;
 		this.ingredientCategoryRepository = ingredientCategoryRepository;
 		this.accountRepository = accountRepository;
+		this.notificationService = notificationService;
 	}
 
 	@Transactional
@@ -61,7 +65,17 @@ public class IngredientCategoryRequestService {
 				account,
 				Instant.now());
 
-		return CategoryRequestDTO.from(requestRepository.save(request));
+		CategoryRequestDTO created = CategoryRequestDTO.from(
+				requestRepository.save(request));
+
+		notificationService.notifyAdmins(
+				NotificationType.CATEGORY_REQUEST_CREATED,
+				"New ingredient category request",
+				account.getUsername() + " proposed category \"" + name + "\".",
+				"INGREDIENT_CATEGORY_REQUEST",
+				created.id());
+
+		return created;
 	}
 
 	private String normalizeName(String name) {
