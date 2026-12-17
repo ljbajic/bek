@@ -111,4 +111,8 @@ public class UserNotification {
             readAt = LocalDateTime.now();
         }
     }
+
+    public void markAsUnread() {
+        readAt = null;
+    }
 }
