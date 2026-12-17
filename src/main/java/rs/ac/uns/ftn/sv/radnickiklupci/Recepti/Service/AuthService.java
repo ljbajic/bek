@@ -80,7 +80,7 @@ public class AuthService {
 		}
 		Account acc = oAcc.get(); 
 		
-		UsernamePasswordAuthenticationToken authReq = new UsernamePasswordAuthenticationToken(acc.getEmail(), cpdto.oldPassword());
+		UsernamePasswordAuthenticationToken authReq = new UsernamePasswordAuthenticationToken(acc.getEmail(), cpdto.currentPassword());
 		Authentication auth = authenticationManager.authenticate(authReq);
 		
 		acc.setPassword(passwordEncoder.encode(cpdto.newPassword()));

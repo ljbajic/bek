@@ -32,7 +32,7 @@ public class AuthController {
 		return new ResponseEntity<UserResponseDTO>(authService.Login(ldto), HttpStatus.ACCEPTED);
 	}
 	
-	@PostMapping("/changepassword")
+	@PostMapping("/changePassword")
 	public ResponseEntity<Void> ChangePassword(@Valid @RequestBody ChangePasswordDTO cpdto, Authentication auth) {
 		authService.changePassword(auth.getName(), cpdto);
 		return null;
