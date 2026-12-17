@@ -35,6 +35,6 @@ public class AuthController {
 	@PostMapping("/changePassword")
 	public ResponseEntity<Void> ChangePassword(@Valid @RequestBody ChangePasswordDTO cpdto, Authentication auth) {
 		authService.changePassword(auth.getName(), cpdto);
-		return null;
+		return ResponseEntity.ok().build();
 	}
 }
