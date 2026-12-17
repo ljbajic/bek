@@ -24,7 +24,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.PublicUserResponseDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Account;
-import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Service.FileStorageService;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Service.UserService;
 
 @Controller
