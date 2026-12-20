@@ -1,9 +1,11 @@
 package rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.Date;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -13,10 +15,13 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.JoinTable;
 
 @Entity
@@ -46,9 +51,15 @@ public class Recipe implements Serializable {
     	orphanRemoval = true)
 	private Set<RecipeIngredient> ingredients = new HashSet<>();
 
+	// TODO: Smeniti sa sabiranjem trajanja koraka?
 	@Column(name = "preparation_time_minutes")
 	private Integer preparationTimeMinutes;
 
+	@ElementCollection
+	@CollectionTable
+	@OrderColumn
+	private List<RecipeStep> steps = new ArrayList<>();
+	
 	@Embedded
 	private RecipeOrigin origin;
 	
@@ -122,15 +133,19 @@ public class Recipe implements Serializable {
 		return preparationTimeMinutes;
 	}
 
-	public void setPreparationTimeMinutes(Integer preparationTimeMinutes) {
-		this.preparationTimeMinutes = preparationTimeMinutes;
-	}
-
 	public RecipeOrigin getOrigin() {
 		return origin;
 	}
 
 	public void setOrigin(RecipeOrigin origin) {
 		this.origin = origin;
+	}
+
+	public List<RecipeStep> getSteps() {
+		return steps;
+	}
+
+	public void setSteps(List<RecipeStep> steps) {
+		this.steps = steps;
 	}
 }
