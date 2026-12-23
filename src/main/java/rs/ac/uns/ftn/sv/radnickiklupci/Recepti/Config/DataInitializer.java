@@ -1,7 +1,12 @@
 package rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Config;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Account;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Allergen;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Ingredient;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.IngredientCategory;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.RecipeType;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.RecipeTypeKind;
@@ -19,6 +25,7 @@ import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.UserType;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.AccountRepository;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.AllergenRepository;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.IngredientCategoryRepository;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.IngredientRepository;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.RecipeTypeRepository;
 
 @Component
@@ -33,6 +40,7 @@ public class DataInitializer implements CommandLineRunner {
 	private final RecipeTypeRepository recipeTypeRepository;
 	private final IngredientCategoryRepository ingredientCategoryRepository;
 	private final AllergenRepository allergenRepository;
+	private final IngredientRepository ingredientRepository;
 	private final PasswordEncoder passwordEncoder;
 
 	public DataInitializer(
@@ -40,11 +48,13 @@ public class DataInitializer implements CommandLineRunner {
 			RecipeTypeRepository recipeTypeRepository,
 			IngredientCategoryRepository ingredientCategoryRepository,
 			AllergenRepository allergenRepository,
+			IngredientRepository ingredientRepository,
 			PasswordEncoder passwordEncoder) {
 		this.accountRepository = accountRepository;
 		this.recipeTypeRepository = recipeTypeRepository;
 		this.ingredientCategoryRepository = ingredientCategoryRepository;
 		this.allergenRepository = allergenRepository;
+		this.ingredientRepository = ingredientRepository;
 		this.passwordEncoder = passwordEncoder;
 	}
 
@@ -55,6 +65,7 @@ public class DataInitializer implements CommandLineRunner {
 		seedRecipeTypes();
 		seedIngredientCategories();
 		seedAllergens();
+		seedIngredients();
 	}
 
 	private void seedAdmin() {
@@ -119,5 +130,63 @@ public class DataInitializer implements CommandLineRunner {
 				"глутен", "млеко", "јаја", "кикирики", "орашасти плодови", "соја", "риба", "ракови",
 				"мекуши", "целере", "слачица", "сусам", "лупин", "сулфити")
 				.stream().map(Allergen::new).toList());
+	}
+
+	private void seedIngredients() {
+		if (ingredientRepository.count() > 0) {
+			return;
+		}
+
+		Map<String, IngredientCategory> categoriesByName = ingredientCategoryRepository.findAll().stream()
+				.collect(Collectors.toMap(IngredientCategory::getName, Function.identity()));
+		Map<String, Allergen> allergensByName = allergenRepository.findAll().stream()
+				.collect(Collectors.toMap(Allergen::getName, Function.identity()));
+
+		ingredientRepository.saveAll(List.of(
+				ingredient("јабука", categoriesByName.get("воће")),
+				ingredient("банана", categoriesByName.get("воће")),
+				ingredient("лимун", categoriesByName.get("воће")),
+				ingredient("парадајз", categoriesByName.get("поврће")),
+				ingredient("краставац", categoriesByName.get("поврће")),
+				ingredient("кромпир", categoriesByName.get("поврће")),
+				ingredient("лук", categoriesByName.get("поврће")),
+				ingredient("бели лук", categoriesByName.get("поврће")),
+				ingredient("шаргарепа", categoriesByName.get("поврће")),
+				ingredient("паприка", categoriesByName.get("поврће")),
+				ingredient("спанаћ", categoriesByName.get("поврће")),
+				ingredient("пилеће месо", categoriesByName.get("месо")),
+				ingredient("говеђе месо", categoriesByName.get("месо")),
+				ingredient("свињско месо", categoriesByName.get("месо")),
+				ingredient("лосос", categoriesByName.get("риба"), allergensByName.get("риба")),
+				ingredient("туна", categoriesByName.get("риба"), allergensByName.get("риба")),
+				ingredient("млеко", categoriesByName.get("млечни производи"), allergensByName.get("млеко")),
+				ingredient("сир", categoriesByName.get("млечни производи"), allergensByName.get("млеко")),
+				ingredient("павлака", categoriesByName.get("млечни производи"), allergensByName.get("млеко")),
+				ingredient("путер", categoriesByName.get("млечни производи"), allergensByName.get("млеко")),
+				ingredient("јаје", null, allergensByName.get("јаја")),
+				ingredient("брашно", categoriesByName.get("житарице"), allergensByName.get("глутен")),
+				ingredient("пиринач", categoriesByName.get("житарице")),
+				ingredient("тестенина", categoriesByName.get("житарице"), allergensByName.get("глутен")),
+				ingredient("хлеб", categoriesByName.get("житарице"), allergensByName.get("глутен")),
+				ingredient("со", categoriesByName.get("зачини")),
+				ingredient("бибер", categoriesByName.get("зачини")),
+				ingredient("маслиново уље", categoriesByName.get("зачини")),
+				ingredient("шећер", categoriesByName.get("зачини")),
+				ingredient("сенф", categoriesByName.get("зачини"), allergensByName.get("слачица")),
+				ingredient("сусам", categoriesByName.get("зачини"), allergensByName.get("сусам")),
+				ingredient("бадем", categoriesByName.get("орашасти плодови"), allergensByName.get("орашасти плодови")),
+				ingredient("орах", categoriesByName.get("орашасти плодови"), allergensByName.get("орашасти плодови")),
+				ingredient("кикирики", categoriesByName.get("орашасти плодови"), allergensByName.get("кикирики")),
+				ingredient("соја", null, allergensByName.get("соја"))));
+	}
+
+	private Ingredient ingredient(String name, IngredientCategory category, Allergen... allergens) {
+		Ingredient ingredient = new Ingredient();
+		ingredient.setName(name);
+		ingredient.setCategory(category);
+		ingredient.setAllergens(Arrays.stream(allergens)
+				.filter(Objects::nonNull)
+				.collect(Collectors.toSet()));
+		return ingredient;
 	}
 }
