@@ -66,8 +66,11 @@ public class RecipeService {
 		}		
 		
 		recipe.setIngredients(convertIngredients(recipe, recipeDto.ingredients()));
-		// TODO: Implementiraj ovo
-		recipe.setOrigin(new RecipeOrigin("Srbija", "Vojvodovina"));
+		RecipeOrigin origin = new RecipeOrigin(recipeDto.country(), recipeDto.region());
+		origin.setCity(recipeDto.city());
+		origin.setLatitude(recipeDto.latitude());
+		origin.setLongitude(recipeDto.longitude());
+		recipe.setOrigin(origin);
 		
 		Set<RecipeType> types = new HashSet<RecipeType>();
 		for (Long typeId: recipeDto.types()) {
