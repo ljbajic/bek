@@ -1,0 +1,99 @@
+package rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Service;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+import org.springframework.beans.factory.BeanIsNotAFactoryException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import jakarta.persistence.EntityNotFoundException;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeIngredientDTO;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeUploadDTO;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Account;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Ingredient;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Recipe;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.RecipeIngredient;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.RecipeOrigin;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.RecipeType;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.AccountRepository;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.IngredientRepository;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.RecipeRepository;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.RecipeTypeRepository;
+
+@Service
+public class RecipeService {
+	@Autowired
+	AccountRepository accountRepository;
+	@Autowired
+	FileStorageService fileService;
+	@Autowired
+	RecipeRepository recipeRepository;
+	@Autowired
+	IngredientRepository ingredientRepository;
+	@Autowired
+	RecipeTypeRepository recipeTypeRepository;
+	
+	public Recipe createNewRecipe(RecipeUploadDTO recipeDto, MultipartFile headerImage, List<MultipartFile> stepImages, String authorUsername) {
+		if (recipeDto.id() != null) {
+			// TODO: BAD
+			return null;
+		}
+		
+		Recipe recipe = new Recipe();
+		Optional<Account> author = accountRepository.findByUsername(authorUsername);
+		if (author.isEmpty()) {
+			// TODO: BAD
+			return null;
+		}
+		
+		recipe.setTitle(recipeDto.title());
+		recipe.setAuthor(author.get());
+		recipe.setRating(0.);
+		recipe.setCreationDate(new Date());
+		
+		String headerUrl = fileService.storeWithRandomName("recipes", headerImage);
+		if (headerUrl != null) {
+			recipe.setRecipeImage(headerUrl);
+		}		
+		
+		recipe.setIngredients(convertIngredients(recipe, recipeDto.ingredients()));
+		// TODO: Implementiraj ovo
+		recipe.setOrigin(new RecipeOrigin("Srbija", "Vojvodovina"));
+		
+		Set<RecipeType> types = new HashSet<RecipeType>();
+		for (Long typeId: recipeDto.types()) {
+			Optional<RecipeType> type = recipeTypeRepository.findById(typeId);
+			types.add(type.get());
+		}
+		recipe.setTypes(types);
+		
+		for (int i = 0; i < stepImages.size(); i++) {
+			MultipartFile file = stepImages.get(i);
+			Integer stepIndex = recipeDto.stepImageIndexes().get(i);
+			String filename = fileService.storeWithRandomName("recipes", file);
+			recipeDto.steps().get(stepIndex).setImage(filename);
+		}
+		recipe.setSteps(recipeDto.steps());
+		
+		return recipeRepository.save(recipe);
+	}
+	
+	private Set<RecipeIngredient> convertIngredients(Recipe recipe, Collection<RecipeIngredientDTO> dtos) {
+		Set<RecipeIngredient> ingredients = new HashSet<RecipeIngredient>();
+		
+		for (RecipeIngredientDTO dto: dtos) {
+			Ingredient in = ingredientRepository.getById(dto.ingredientId());
+			RecipeIngredient recipeIngredient = new RecipeIngredient(recipe, in, dto.amount(), dto.unit());
+			ingredients.add(recipeIngredient);
+		}
+		
+		return ingredients;
+	}
+}

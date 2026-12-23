@@ -1,0 +1,42 @@
+package rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Controllers;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeCardDTO;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeUploadDTO;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Recipe;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Service.RecipeService;
+
+@RestController
+@RequestMapping("/api/recipes")
+public class RecipeController {
+	@Autowired
+	RecipeService recipeService;
+	
+	@PreAuthorize("isAuthenticated()")
+	@PostMapping(value = "", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public ResponseEntity<RecipeCardDTO> uploadNewRecipe(
+			@RequestPart("recipe") RecipeUploadDTO recipe,
+			@RequestPart("image") MultipartFile header,
+			@RequestPart("stepImages") List<MultipartFile> stepImages,
+			Authentication auth) {
+		if (auth == null) {
+			return new ResponseEntity<RecipeCardDTO>(HttpStatus.UNAUTHORIZED);
+		}
+		
+		Recipe res = recipeService.createNewRecipe(recipe, header, stepImages, auth.getName());
+		return new ResponseEntity<RecipeCardDTO>(new RecipeCardDTO(res), HttpStatus.CREATED);
+	}
+}
