@@ -22,11 +22,16 @@ public class RecipeIngredient implements Serializable {
     @JoinColumn(name = "ingredient_id", nullable = false)
     private Ingredient ingredient;
 
+    private Double amount;
+    private String unit;
+    
     public RecipeIngredient() {}
 
-    public RecipeIngredient(Recipe recipe, Ingredient ingredient) {
+    public RecipeIngredient(Recipe recipe, Ingredient ingredient, Double amount, String unit) {
         this.recipe = recipe;
         this.ingredient = ingredient;
+        this.amount = amount;
+        this.unit = unit;
     }
 
     public Long getId() {
@@ -48,4 +53,20 @@ public class RecipeIngredient implements Serializable {
     public void setIngredient(Ingredient ingredient) {
         this.ingredient = ingredient;
     }
+
+	public Double getAmount() {
+		return amount;
+	}
+
+	public void setAmount(Double amount) {
+		this.amount = amount;
+	}
+
+	public String getUnit() {
+		return unit;
+	}
+
+	public void setUnit(String unit) {
+		this.unit = unit;
+	}
 }
