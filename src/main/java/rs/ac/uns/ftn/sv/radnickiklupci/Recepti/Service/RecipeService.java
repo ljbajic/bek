@@ -10,8 +10,10 @@ import java.util.Set;
 
 import org.springframework.beans.factory.BeanIsNotAFactoryException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.persistence.EntityNotFoundException;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeIngredientDTO;
@@ -42,19 +44,19 @@ public class RecipeService {
 	
 	public Recipe createNewRecipe(RecipeUploadDTO recipeDto, MultipartFile headerImage, List<MultipartFile> stepImages, String authorUsername) {
 		if (recipeDto.id() != null) {
-			// TODO: BAD
-			return null;
+			throw new ResponseStatusException(
+					HttpStatus.BAD_REQUEST,
+					"Recipe ID must not be provided when creating a new recipe.");
 		}
 		
 		Recipe recipe = new Recipe();
-		Optional<Account> author = accountRepository.findByUsername(authorUsername);
-		if (author.isEmpty()) {
-			// TODO: BAD
-			return null;
-		}
+		Account author = accountRepository.findByUsername(authorUsername)
+				.orElseThrow(() -> new ResponseStatusException(
+						HttpStatus.UNAUTHORIZED,
+						"Authenticated account was not found."));
 		
 		recipe.setTitle(recipeDto.title());
-		recipe.setAuthor(author.get());
+		recipe.setAuthor(author);
 		recipe.setRating(0.);
 		recipe.setCreationDate(new Date());
 		
