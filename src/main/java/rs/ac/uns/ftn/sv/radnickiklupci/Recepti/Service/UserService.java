@@ -105,8 +105,7 @@ public class UserService {
 	}
 	
 	public boolean setProfilePicture(String username, MultipartFile file) {
-		String[] parts = file.getOriginalFilename().split("\\.");
-		String extension = parts[parts.length - 1];
+		String extension = fileStorageService.extensionFromFilename(file.getOriginalFilename());
 		Account acc = accountRepository.findByUsername(username).get();
 		acc.setProfilePictureExtension(extension);
 		accountRepository.save(acc);
