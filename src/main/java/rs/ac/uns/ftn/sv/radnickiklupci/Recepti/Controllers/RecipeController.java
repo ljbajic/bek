@@ -29,8 +29,8 @@ public class RecipeController {
 	@PostMapping(value = "", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	public ResponseEntity<Long> uploadNewRecipe(
 			@RequestPart("recipe") RecipeUploadDTO recipe,
-			@RequestPart("image") MultipartFile header,
-			@RequestPart("stepImages") List<MultipartFile> stepImages,
+			@RequestPart(value = "image", required = false) MultipartFile header,
+			@RequestPart(value = "stepImages", required = false) List<MultipartFile> stepImages,
 			Authentication auth) {
 		if (auth == null) {
 			return new ResponseEntity<Long>(HttpStatus.UNAUTHORIZED);

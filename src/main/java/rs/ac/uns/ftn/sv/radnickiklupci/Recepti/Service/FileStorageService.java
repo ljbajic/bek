@@ -44,8 +44,18 @@ public class FileStorageService {
 	
 	// Returns the new name, or null if bad
 	public String storeWithRandomName(String type, MultipartFile file) {
+		if (file == null || file.isEmpty()) {
+			return null;
+		}
+		String originalFilename = file.getOriginalFilename();
+		if (originalFilename == null || originalFilename.isBlank()) {
+			return null;
+		}
 		String newFileName;
-		String extension = extensionFromFilename(file.getOriginalFilename());
+		String extension = extensionFromFilename(originalFilename);
+		if (extension.isBlank()) {
+			return null;
+		}
 		do {
 			newFileName = UUID.randomUUID() + "." + extension;			
 		} while (Files.exists(Paths.get("files", type, newFileName)));

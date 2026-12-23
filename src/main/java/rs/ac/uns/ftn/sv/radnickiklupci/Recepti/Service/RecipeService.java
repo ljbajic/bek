@@ -60,9 +60,11 @@ public class RecipeService {
 		recipe.setRating(0.);
 		recipe.setCreationDate(new Date());
 		
-		String headerUrl = fileService.storeWithRandomName("recipes", headerImage);
-		if (headerUrl != null) {
-			recipe.setRecipeImage(headerUrl);
+		if (headerImage != null && !headerImage.isEmpty()) {
+			String headerUrl = fileService.storeWithRandomName("recipes", headerImage);
+			if (headerUrl != null) {
+				recipe.setRecipeImage(headerUrl);
+			}
 		}		
 		
 		recipe.setIngredients(convertIngredients(recipe, recipeDto.ingredients()));
@@ -79,11 +81,33 @@ public class RecipeService {
 		}
 		recipe.setTypes(types);
 		
-		for (int i = 0; i < stepImages.size(); i++) {
-			MultipartFile file = stepImages.get(i);
-			Integer stepIndex = recipeDto.stepImageIndexes().get(i);
-			String filename = fileService.storeWithRandomName("recipes", file);
-			recipeDto.steps().get(stepIndex).setImage(filename);
+		if (stepImages != null && !stepImages.isEmpty()) {
+			List<Integer> stepImageIndexes = recipeDto.stepImageIndexes();
+			if (stepImageIndexes == null || stepImageIndexes.size() != stepImages.size()) {
+				throw new ResponseStatusException(
+						HttpStatus.BAD_REQUEST,
+						"Each step image must have a matching step image index.");
+			}
+
+			for (int i = 0; i < stepImages.size(); i++) {
+				MultipartFile file = stepImages.get(i);
+				if (file == null || file.isEmpty()) {
+					continue;
+				}
+				Integer stepIndex = stepImageIndexes.get(i);
+				if (stepIndex == null
+						|| recipeDto.steps() == null
+						|| stepIndex < 0
+						|| stepIndex >= recipeDto.steps().size()) {
+					throw new ResponseStatusException(
+							HttpStatus.BAD_REQUEST,
+							"Step image index is out of range.");
+				}
+				String filename = fileService.storeWithRandomName("recipes", file);
+				if (filename != null) {
+					recipeDto.steps().get(stepIndex).setImage(filename);
+				}
+			}
 		}
 		recipe.setSteps(recipeDto.steps());
 		
