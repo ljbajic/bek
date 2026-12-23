@@ -1,9 +1,12 @@
 package rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Date;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -13,11 +16,17 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.JoinTable;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 
 @Entity
 public class Recipe implements Serializable {
@@ -30,9 +39,9 @@ public class Recipe implements Serializable {
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name="author_id", nullable=false)
 	private Account author;
-	private Double rating; // kontam da je bolje da se ažurira kad se da nova ocena nego da se svaki put računa
+	private Double rating;
 	private Date creationDate;
-	private String recipeImage;
+	private String image;
 	@ManyToMany(fetch = FetchType.LAZY)
 	@JoinTable(
     	name = "recipe_type_assignments",
@@ -49,6 +58,11 @@ public class Recipe implements Serializable {
 	@Column(name = "preparation_time_minutes")
 	private Integer preparationTimeMinutes;
 
+	@ElementCollection
+	@CollectionTable
+	@OrderColumn
+	private List<RecipeStep> steps = new ArrayList<>();
+	
 	@Embedded
 	private RecipeOrigin origin;
 	
@@ -95,11 +109,11 @@ public class Recipe implements Serializable {
 	}
 
 	public String getRecipeImage() {
-		return recipeImage;
+		return image;
 	}
 
 	public void setRecipeImage(String recipeImage) {
-		this.recipeImage = recipeImage;
+		this.image = recipeImage;
 	}
 
 	public Set<RecipeType> getTypes() {
@@ -122,8 +136,22 @@ public class Recipe implements Serializable {
 		return preparationTimeMinutes;
 	}
 
-	public void setPreparationTimeMinutes(Integer preparationTimeMinutes) {
-		this.preparationTimeMinutes = preparationTimeMinutes;
+	private int sumStepDurations() {
+		if (steps == null) {
+			return 0;
+		}
+		return steps.stream()
+				.filter(Objects::nonNull)
+				.map(RecipeStep::getDuration)
+				.filter(Objects::nonNull)
+				.mapToInt(Integer::intValue)
+				.sum();
+	}
+
+	@PrePersist
+	@PreUpdate
+	private void updatePreparationTimeMinutes() {
+		this.preparationTimeMinutes = sumStepDurations();
 	}
 
 	public RecipeOrigin getOrigin() {
@@ -132,5 +160,14 @@ public class Recipe implements Serializable {
 
 	public void setOrigin(RecipeOrigin origin) {
 		this.origin = origin;
+	}
+
+	public List<RecipeStep> getSteps() {
+		return steps;
+	}
+
+	public void setSteps(List<RecipeStep> steps) {
+		this.steps = steps;
+		updatePreparationTimeMinutes();
 	}
 }

@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.UUID;
 
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -25,6 +26,11 @@ public class FileStorageService {
     	throw new FileNotFoundException();
     }
 	
+    public String extensionFromFilename(String filename) {
+    	String[] parts = filename.split("\\.");
+		return parts[parts.length - 1];
+    }
+    
 	public boolean store(String type, String id, MultipartFile file) {
 		String safeId = Paths.get(id).getFileName().toString();
 		Path destination = Paths.get("files", type, safeId);
@@ -34,6 +40,31 @@ public class FileStorageService {
 			return false;
 		}
 		return true;
+	}
+	
+	// Returns the new name, or null if bad
+	public String storeWithRandomName(String type, MultipartFile file) {
+		if (file == null || file.isEmpty()) {
+			return null;
+		}
+		String originalFilename = file.getOriginalFilename();
+		if (originalFilename == null || originalFilename.isBlank()) {
+			return null;
+		}
+		String newFileName;
+		String extension = extensionFromFilename(originalFilename);
+		if (extension.isBlank()) {
+			return null;
+		}
+		do {
+			newFileName = UUID.randomUUID() + "." + extension;			
+		} while (Files.exists(Paths.get("files", type, newFileName)));
+		
+		if (store(type, newFileName, file)) {
+			return newFileName;
+		} else {
+			return null;
+		}
 	}
 	
 	public boolean delete(String type, String id) {
