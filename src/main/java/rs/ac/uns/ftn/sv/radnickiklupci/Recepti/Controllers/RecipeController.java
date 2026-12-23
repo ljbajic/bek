@@ -27,16 +27,16 @@ public class RecipeController {
 	
 	@PreAuthorize("isAuthenticated()")
 	@PostMapping(value = "", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-	public ResponseEntity<RecipeCardDTO> uploadNewRecipe(
+	public ResponseEntity<Long> uploadNewRecipe(
 			@RequestPart("recipe") RecipeUploadDTO recipe,
 			@RequestPart("image") MultipartFile header,
 			@RequestPart("stepImages") List<MultipartFile> stepImages,
 			Authentication auth) {
 		if (auth == null) {
-			return new ResponseEntity<RecipeCardDTO>(HttpStatus.UNAUTHORIZED);
+			return new ResponseEntity<Long>(HttpStatus.UNAUTHORIZED);
 		}
 		
 		Recipe res = recipeService.createNewRecipe(recipe, header, stepImages, auth.getName());
-		return new ResponseEntity<RecipeCardDTO>(new RecipeCardDTO(res), HttpStatus.CREATED);
+		return new ResponseEntity<Long>(res.getId(), HttpStatus.CREATED);
 	}
 }
