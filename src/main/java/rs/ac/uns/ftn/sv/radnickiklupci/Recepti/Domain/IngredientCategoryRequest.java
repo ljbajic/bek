@@ -15,6 +15,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 @Entity
 @Table(name = "ingredient_category_requests")
 public class IngredientCategoryRequest implements Serializable {
@@ -42,6 +45,7 @@ public class IngredientCategoryRequest implements Serializable {
 	private Instant createdAt;
 
 	@Enumerated(EnumType.STRING)
+	@JdbcTypeCode(SqlTypes.VARCHAR)
 	@Column(nullable = false)
 	private CategoryRequestStatus status = CategoryRequestStatus.PENDING;
 
