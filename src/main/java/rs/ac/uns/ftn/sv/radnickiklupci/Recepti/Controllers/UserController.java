@@ -33,7 +33,8 @@ public class UserController {
 	
 	@GetMapping("/{username}")
 	public ResponseEntity<PublicUserResponseDTO> getAccount(@PathVariable String username, Authentication auth) {
-		PublicUserResponseDTO response = userService.getAccount(username, auth.getName() == username);
+		boolean isOwnPage = (auth != null) && (auth.getName() == username); 
+		PublicUserResponseDTO response = userService.getAccount(username, isOwnPage);
 		
 		if (response == null) {
 			return new ResponseEntity<PublicUserResponseDTO>(HttpStatus.NOT_FOUND);
