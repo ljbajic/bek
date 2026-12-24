@@ -1,5 +1,7 @@
 package rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Service;
 
+import java.io.FileNotFoundException;
+import java.net.MalformedURLException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
@@ -10,6 +12,7 @@ import java.util.Set;
 
 import org.springframework.beans.factory.BeanIsNotAFactoryException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -41,6 +44,18 @@ public class RecipeService {
 	IngredientRepository ingredientRepository;
 	@Autowired
 	RecipeTypeRepository recipeTypeRepository;
+	
+	private Set<RecipeIngredient> convertIngredients(Recipe recipe, Collection<RecipeIngredientDTO> dtos) {
+		Set<RecipeIngredient> ingredients = new HashSet<RecipeIngredient>();
+		
+		for (RecipeIngredientDTO dto: dtos) {
+			Ingredient in = ingredientRepository.getById(dto.ingredientId());
+			RecipeIngredient recipeIngredient = new RecipeIngredient(recipe, in, dto.amount(), dto.unit());
+			ingredients.add(recipeIngredient);
+		}
+		
+		return ingredients;
+	}
 	
 	public Recipe createNewRecipe(RecipeUploadDTO recipeDto, MultipartFile headerImage, List<MultipartFile> stepImages, String authorUsername) {
 		if (recipeDto.id() != null) {
@@ -114,15 +129,24 @@ public class RecipeService {
 		return recipeRepository.save(recipe);
 	}
 	
-	private Set<RecipeIngredient> convertIngredients(Recipe recipe, Collection<RecipeIngredientDTO> dtos) {
-		Set<RecipeIngredient> ingredients = new HashSet<RecipeIngredient>();
-		
-		for (RecipeIngredientDTO dto: dtos) {
-			Ingredient in = ingredientRepository.getById(dto.ingredientId());
-			RecipeIngredient recipeIngredient = new RecipeIngredient(recipe, in, dto.amount(), dto.unit());
-			ingredients.add(recipeIngredient);
+	public Resource getHeaderImage(Long id) throws MalformedURLException {
+		try {
+			Recipe recipe = recipeRepository.findById(id)
+					.orElseThrow(() -> new ResponseStatusException(
+							HttpStatus.NOT_FOUND,
+							"Recipe with given id not found."));
+			if (recipe.getRecipeImage() != null) {
+				return fileService.load("recipes", recipe.getRecipeImage());				
+			}
+		} catch (FileNotFoundException e) {
+			// prođi do backup slike
 		}
 		
-		return ingredients;
+		try {
+			return fileService.load("defaults", "recipeheader.jpg");				
+		} catch (FileNotFoundException e2) {
+			// ne može baš da se desi al aj kad sam već tu
+			return null;
+		}
 	}
 }
