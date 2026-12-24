@@ -13,7 +13,12 @@ public record CategoryRequestDTO(
 		String ingredientName,
 		String requestedBy,
 		Instant createdAt,
-		CategoryRequestStatus status) {
+		CategoryRequestStatus status,
+		String adminNote,
+		Long resolvedCategoryId,
+		String resolvedCategoryName,
+		Instant resolvedAt,
+		String resolvedBy) {
 
 	public static CategoryRequestDTO from(IngredientCategoryRequest request) {
 		return new CategoryRequestDTO(
@@ -24,6 +29,11 @@ public record CategoryRequestDTO(
 				request.getIngredient().getName(),
 				request.getRequestedBy().getUsername(),
 				request.getCreatedAt(),
-				request.getStatus());
+				request.getStatus(),
+				request.getAdminNote(),
+				request.getResolvedCategory() == null ? null : request.getResolvedCategory().getId(),
+				request.getResolvedCategory() == null ? null : request.getResolvedCategory().getName(),
+				request.getResolvedAt(),
+				request.getResolvedBy() == null ? null : request.getResolvedBy().getUsername());
 	}
 }

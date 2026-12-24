@@ -15,6 +15,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 @Entity
 @Table(name = "ingredient_category_requests")
 public class IngredientCategoryRequest implements Serializable {
@@ -42,8 +45,23 @@ public class IngredientCategoryRequest implements Serializable {
 	private Instant createdAt;
 
 	@Enumerated(EnumType.STRING)
+	@JdbcTypeCode(SqlTypes.VARCHAR)
 	@Column(nullable = false)
 	private CategoryRequestStatus status = CategoryRequestStatus.PENDING;
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "resolved_by_id")
+	private Account resolvedBy;
+
+	@Column(name = "resolved_at")
+	private Instant resolvedAt;
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "resolved_category_id")
+	private IngredientCategory resolvedCategory;
+
+	@Column(name = "admin_note", length = 500)
+	private String adminNote;
 
 	public IngredientCategoryRequest() {}
 
@@ -86,5 +104,41 @@ public class IngredientCategoryRequest implements Serializable {
 
 	public CategoryRequestStatus getStatus() {
 		return status;
+	}
+
+	public void setStatus(CategoryRequestStatus status) {
+		this.status = status;
+	}
+
+	public Account getResolvedBy() {
+		return resolvedBy;
+	}
+
+	public void setResolvedBy(Account resolvedBy) {
+		this.resolvedBy = resolvedBy;
+	}
+
+	public Instant getResolvedAt() {
+		return resolvedAt;
+	}
+
+	public void setResolvedAt(Instant resolvedAt) {
+		this.resolvedAt = resolvedAt;
+	}
+
+	public IngredientCategory getResolvedCategory() {
+		return resolvedCategory;
+	}
+
+	public void setResolvedCategory(IngredientCategory resolvedCategory) {
+		this.resolvedCategory = resolvedCategory;
+	}
+
+	public String getAdminNote() {
+		return adminNote;
+	}
+
+	public void setAdminNote(String adminNote) {
+		this.adminNote = adminNote;
 	}
 }
