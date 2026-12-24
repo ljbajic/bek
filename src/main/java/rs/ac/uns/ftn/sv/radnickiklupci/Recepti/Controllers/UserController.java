@@ -67,7 +67,7 @@ public class UserController {
 	    			.contentType(type)
 	    			.body(resource);
 		} catch (MalformedURLException e) {
-			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+			return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
 		}
 	}
 	
