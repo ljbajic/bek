@@ -14,6 +14,7 @@ public record RecipeUploadDTO(
 		String city,
 		Double latitude,
 		Double longitude,
+		Integer dinerCount,
 		Collection<Long> types,
 		Collection<RecipeIngredientDTO> ingredients,
 		List<RecipeStep> steps,

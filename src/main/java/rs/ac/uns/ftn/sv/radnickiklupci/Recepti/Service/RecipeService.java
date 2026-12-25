@@ -73,6 +73,7 @@ public class RecipeService {
 		recipe.setTitle(recipeDto.title());
 		recipe.setAuthor(author);
 		recipe.setRating(0.);
+		recipe.setDinerCount(2); // TODO: Ispravi
 		recipe.setCreationDate(new Date());
 		
 		if (headerImage != null && !headerImage.isEmpty()) {

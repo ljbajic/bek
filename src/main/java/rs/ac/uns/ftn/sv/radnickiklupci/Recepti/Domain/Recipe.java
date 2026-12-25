@@ -41,6 +41,7 @@ public class Recipe implements Serializable {
 	private Account author;
 	private Double rating;
 	private Date creationDate;
+	private Integer dinerCount;
 	private String image;
 	@ManyToMany(fetch = FetchType.LAZY)
 	@JoinTable(
@@ -169,5 +170,13 @@ public class Recipe implements Serializable {
 	public void setSteps(List<RecipeStep> steps) {
 		this.steps = steps;
 		updatePreparationTimeMinutes();
+	}
+
+	public Integer getDinerCount() {
+		return dinerCount;
+	}
+
+	public void setDinerCount(Integer dinerCount) {
+		this.dinerCount = dinerCount;
 	}
 }
