@@ -19,6 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.persistence.EntityNotFoundException;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeIngredientShortDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeUploadDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Account;
@@ -128,6 +129,14 @@ public class RecipeService {
 		recipe.setSteps(recipeDto.steps());
 		
 		return recipeRepository.save(recipe);
+	}
+	
+	public RecipeDTO getRecipeDTO(Long id) {
+		Optional<Recipe> r = recipeRepository.findById(id);
+		if (r.isEmpty()) {
+			return null;
+		}
+		return new RecipeDTO(r.get());
 	}
 	
 	public Resource getHeaderImage(Long id) throws MalformedURLException {

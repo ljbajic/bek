@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeCardDTO;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeUploadDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Recipe;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Service.RecipeService;
@@ -60,5 +61,14 @@ public class RecipeController {
 		} catch (MalformedURLException e) {
 			return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
 		}
+	}
+	
+	@GetMapping(value="/{id}")
+	public ResponseEntity<RecipeDTO> getRecipe(@PathVariable Long id) {
+		RecipeDTO dto = recipeService.getRecipeDTO(id);
+		if (dto == null) {
+			return ResponseEntity.notFound().build();
+		}
+		return ResponseEntity.ok(dto);
 	}
 }
