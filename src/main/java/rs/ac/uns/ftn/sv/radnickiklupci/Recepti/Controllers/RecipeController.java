@@ -63,6 +63,21 @@ public class RecipeController {
 		}
 	}
 	
+	@GetMapping(value="/{id}/stepImages/{stepIndex}")
+	public ResponseEntity<Resource> getStepImage(@PathVariable Long id, @PathVariable Integer stepIndex) {
+		try {
+			Resource resource = recipeService.getStepImage(id, stepIndex);
+			MediaType type = MediaTypeFactory.getMediaType(resource)
+					.orElse(MediaType.APPLICATION_OCTET_STREAM);
+	    	return ResponseEntity.ok()
+	    			.cacheControl(CacheControl.maxAge(Duration.ofMinutes(10)))
+	    			.contentType(type)
+	    			.body(resource);
+		} catch (MalformedURLException e) {
+			return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+		}
+	}
+	
 	@GetMapping(value="/{id}")
 	public ResponseEntity<RecipeDTO> getRecipe(@PathVariable Long id) {
 		RecipeDTO dto = recipeService.getRecipeDTO(id);

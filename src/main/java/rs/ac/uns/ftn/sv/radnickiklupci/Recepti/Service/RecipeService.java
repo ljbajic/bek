@@ -159,4 +159,19 @@ public class RecipeService {
 			return null;
 		}
 	}
+
+	public Resource getStepImage(Long id, Integer stepIndex) throws MalformedURLException {
+		try {
+			Recipe recipe = recipeRepository.findById(id)
+					.orElseThrow(() -> new ResponseStatusException(
+							HttpStatus.NOT_FOUND,
+							"Recipe with given id not found."));
+			if (recipe.getRecipeImage() != null) {
+				return fileService.load("recipes", recipe.getRecipeImage());				
+			}
+		} catch (FileNotFoundException e) {
+			// prođi do null
+		}
+		return null;
+	}
 }
