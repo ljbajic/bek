@@ -67,6 +67,12 @@ public class Recipe implements Serializable {
 	@Embedded
 	private RecipeOrigin origin;
 	
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "original_recipe_id")
+	private Recipe original;
+	
+	@OneToMany(mappedBy = "original") // TODO: Nisam siguran da li bi uklanjanje originala trebalo da uzrokuje uništenje izvedenih?
+	private Collection<Recipe> derived = new ArrayList<>();
 	public Recipe() {}
 
 	public Long getId() {
@@ -178,5 +184,21 @@ public class Recipe implements Serializable {
 
 	public void setDinerCount(Integer dinerCount) {
 		this.dinerCount = dinerCount;
+	}
+
+	public Recipe getOriginal() {
+		return original;
+	}
+
+	public void setOriginal(Recipe original) {
+		this.original = original;
+	}
+
+	public Collection<Recipe> getDerived() {
+		return derived;
+	}
+
+	public void setDerived(Collection<Recipe> derived) {
+		this.derived = derived;
 	}
 }

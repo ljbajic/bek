@@ -8,7 +8,8 @@ import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.RecipeStep;
 public record RecipeUploadDTO(
 		Integer id,
 		String title,
-		String imageUrl,
+//		String imageUrl,
+		// TODO: ove bih realno mogao da kombinujem u RecipeOrigin 
 		String country,
 		String region,
 		String city,
@@ -16,7 +17,7 @@ public record RecipeUploadDTO(
 		Double longitude,
 		Integer dinerCount,
 		Collection<Long> types,
-		Collection<RecipeIngredientDTO> ingredients,
+		Collection<RecipeIngredientShortDTO> ingredients,
 		List<RecipeStep> steps,
 		List<Integer> stepImageIndexes
 		) {

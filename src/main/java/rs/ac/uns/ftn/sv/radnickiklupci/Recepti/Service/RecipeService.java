@@ -19,7 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.persistence.EntityNotFoundException;
-import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeIngredientDTO;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeIngredientShortDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeUploadDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Account;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Ingredient;
@@ -45,10 +45,10 @@ public class RecipeService {
 	@Autowired
 	RecipeTypeRepository recipeTypeRepository;
 	
-	private Set<RecipeIngredient> convertIngredients(Recipe recipe, Collection<RecipeIngredientDTO> dtos) {
+	private Set<RecipeIngredient> convertIngredients(Recipe recipe, Collection<RecipeIngredientShortDTO> dtos) {
 		Set<RecipeIngredient> ingredients = new HashSet<RecipeIngredient>();
 		
-		for (RecipeIngredientDTO dto: dtos) {
+		for (RecipeIngredientShortDTO dto: dtos) {
 			Ingredient in = ingredientRepository.getById(dto.ingredientId());
 			RecipeIngredient recipeIngredient = new RecipeIngredient(recipe, in, dto.amount(), dto.unit());
 			ingredients.add(recipeIngredient);
