@@ -59,6 +59,8 @@ public class Recipe implements Serializable {
 	@Column(name = "preparation_time_minutes")
 	private Integer preparationTimeMinutes;
 
+	private String description;
+	
 	@ElementCollection
 	@CollectionTable
 	@OrderColumn
@@ -200,5 +202,13 @@ public class Recipe implements Serializable {
 
 	public void setDerived(Collection<Recipe> derived) {
 		this.derived = derived;
+	}
+
+	public String getDescription() {
+		return description;
+	}
+
+	public void setDescription(String description) {
+		this.description = description;
 	}
 }

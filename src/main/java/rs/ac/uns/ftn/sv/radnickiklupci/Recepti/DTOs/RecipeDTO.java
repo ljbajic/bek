@@ -16,6 +16,7 @@ public record RecipeDTO(
 		Boolean hasDerivations,
 		Collection<RecipeTypeDTO> types,
 		Integer totalDuration,
+		String description,
 		RecipeOrigin origin,
 		Collection<RecipeIngredientDTO> ingredients,
 		Collection<RecipeStepDTO> steps
@@ -31,6 +32,7 @@ public record RecipeDTO(
 			r.getDerived().size() != 0,
 			r.getTypes().stream().map(RecipeTypeDTO::from).toList(),
 			r.getPreparationTimeMinutes(),
+			r.getDescription(),
 			r.getOrigin(),
 			r.getIngredients().stream().map(RecipeIngredientDTO::new).toList(),
 			r.getSteps().stream().map(RecipeStepDTO::new).toList()
