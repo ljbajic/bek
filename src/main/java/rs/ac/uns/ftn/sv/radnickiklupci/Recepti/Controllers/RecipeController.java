@@ -90,6 +90,9 @@ public class RecipeController {
 	
 	@DeleteMapping(value="/{id}")
 	public ResponseEntity<Void> deleteRecipe(@PathVariable Long id, Authentication auth) {
+		if (auth == null) {
+			return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+		}
 		recipeService.deleteRecipe(id, auth.getName());
 		return ResponseEntity.noContent().build();
 	}
