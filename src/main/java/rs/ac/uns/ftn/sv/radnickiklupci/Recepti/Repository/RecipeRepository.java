@@ -5,6 +5,7 @@ import java.util.Collection;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -17,7 +18,11 @@ public interface RecipeRepository
     List<Recipe> findTop5ByAuthorOrderByRatingDesc(Account account);
     List<Recipe> findTop5ByAuthorOrderByCreationDateDesc(Account account);
     Long countByAuthor(Account account);
-
+    
+    @Modifying(clearAutomatically = true)
+    @Query("UPDATE Recipe r SET r.original = null WHERE r.original = :original")
+    void removeOriginalRecipeReference(@Param("original") Recipe original);
+    
     interface MissingIngredientCount {
         Long getRecipeId();
         Long getMissingCount();

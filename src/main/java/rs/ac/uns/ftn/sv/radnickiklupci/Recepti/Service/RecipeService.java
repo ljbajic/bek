@@ -19,6 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeIngredientShortDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeUploadDTO;
@@ -129,6 +130,22 @@ public class RecipeService {
 		recipe.setSteps(recipeDto.steps());
 		
 		return recipeRepository.save(recipe);
+	}
+	
+	@Transactional
+	public void deleteRecipe(Long id, String requesterUsername) {
+		Optional<Recipe> optR = recipeRepository.findById(id);
+		if (optR.isEmpty()) {
+			return;
+		}
+		
+		Recipe r = optR.get();
+		if (r.getAuthor().getUsername() != requesterUsername) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+		}
+		
+		recipeRepository.removeOriginalRecipeReference(r);
+		recipeRepository.delete(r);
 	}
 	
 	public RecipeDTO getRecipeDTO(Long id) {
