@@ -140,7 +140,7 @@ public class RecipeService {
 		}
 		
 		Recipe r = optR.get();
-		if (r.getAuthor().getUsername() != requesterUsername) {
+		if (!r.getAuthor().getUsername().equals(requesterUsername)) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN);
 		}
 		
