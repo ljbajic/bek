@@ -226,6 +226,7 @@ public class DataInitializer implements CommandLineRunner {
 				+ "Идеална као предјело или лаган ручак, а најбоље се служи уз свеж хлеб.");
 		chickenSoup.setAuthor(author);
 		chickenSoup.setRating(4.6);
+		chickenSoup.setDinerCount(4);
 		chickenSoup.setCreationDate(new Date());
 		chickenSoup.setOrigin(origin("Србија", "Војводина", "Нови Сад"));
 		setTypes(chickenSoup, typesByName, "ручак", "супа", "мрсна");
@@ -247,6 +248,7 @@ public class DataInitializer implements CommandLineRunner {
 				+ "Могу се служити са џемом, кремом, медом или свежим воћем.");
 		pancakes.setAuthor(author);
 		pancakes.setRating(4.8);
+		pancakes.setDinerCount(3);
 		pancakes.setCreationDate(new Date());
 		pancakes.setOrigin(origin("Србија", "Шумадија", "Крагујевац"));
 		setTypes(pancakes, typesByName, "доручак", "десерти", "палачинке", "вегетаријанска");
@@ -267,6 +269,7 @@ public class DataInitializer implements CommandLineRunner {
 				+ "Једноставно јело за сваки дан које се спрема за пола сата.");
 		pasta.setAuthor(author);
 		pasta.setRating(4.4);
+		pasta.setDinerCount(4);
 		pasta.setCreationDate(new Date());
 		pasta.setOrigin(origin("Србија", "Војводина", "Нови Сад"));
 		setTypes(pasta, typesByName, "вечера", "главна јела", "тестенина", "мрсна");
@@ -289,6 +292,7 @@ public class DataInitializer implements CommandLineRunner {
 				+ "Лагано веганско предјело које се одлично слаже са печењем и роштиљем.");
 		salad.setAuthor(author);
 		salad.setRating(4.2);
+		salad.setDinerCount(4);
 		salad.setCreationDate(new Date());
 		salad.setOrigin(origin("Србија", "Јужна и Источна Србија", "Ниш"));
 		setTypes(salad, typesByName, "предјела", "салате", "веганска");
