@@ -19,7 +19,8 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.persistence.EntityNotFoundException;
-import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeIngredientDTO;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeDTO;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeIngredientShortDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeUploadDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Account;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Ingredient;
@@ -45,10 +46,10 @@ public class RecipeService {
 	@Autowired
 	RecipeTypeRepository recipeTypeRepository;
 	
-	private Set<RecipeIngredient> convertIngredients(Recipe recipe, Collection<RecipeIngredientDTO> dtos) {
+	private Set<RecipeIngredient> convertIngredients(Recipe recipe, Collection<RecipeIngredientShortDTO> dtos) {
 		Set<RecipeIngredient> ingredients = new HashSet<RecipeIngredient>();
 		
-		for (RecipeIngredientDTO dto: dtos) {
+		for (RecipeIngredientShortDTO dto: dtos) {
 			Ingredient in = ingredientRepository.getById(dto.ingredientId());
 			RecipeIngredient recipeIngredient = new RecipeIngredient(recipe, in, dto.amount(), dto.unit());
 			ingredients.add(recipeIngredient);
@@ -73,6 +74,7 @@ public class RecipeService {
 		recipe.setTitle(recipeDto.title());
 		recipe.setAuthor(author);
 		recipe.setRating(0.);
+		recipe.setDinerCount(2); // TODO: Ispravi
 		recipe.setCreationDate(new Date());
 		
 		if (headerImage != null && !headerImage.isEmpty()) {
@@ -129,6 +131,14 @@ public class RecipeService {
 		return recipeRepository.save(recipe);
 	}
 	
+	public RecipeDTO getRecipeDTO(Long id) {
+		Optional<Recipe> r = recipeRepository.findById(id);
+		if (r.isEmpty()) {
+			return null;
+		}
+		return new RecipeDTO(r.get());
+	}
+	
 	public Resource getHeaderImage(Long id) throws MalformedURLException {
 		try {
 			Recipe recipe = recipeRepository.findById(id)
@@ -148,5 +158,20 @@ public class RecipeService {
 			// ne može baš da se desi al aj kad sam već tu
 			return null;
 		}
+	}
+
+	public Resource getStepImage(Long id, Integer stepIndex) throws MalformedURLException {
+		try {
+			Recipe recipe = recipeRepository.findById(id)
+					.orElseThrow(() -> new ResponseStatusException(
+							HttpStatus.NOT_FOUND,
+							"Recipe with given id not found."));
+			if (recipe.getRecipeImage() != null) {
+				return fileService.load("recipes", recipe.getRecipeImage());				
+			}
+		} catch (FileNotFoundException e) {
+			// prođi do null
+		}
+		return null;
 	}
 }

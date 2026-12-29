@@ -221,8 +221,12 @@ public class DataInitializer implements CommandLineRunner {
 
 		Recipe chickenSoup = new Recipe();
 		chickenSoup.setTitle("Пилећа супа са тестенином");
+		chickenSoup.setDescription(
+				"Топла и утешна домаћа супа од пилећег меса, коренастог поврћа и тестенине. "
+				+ "Идеална као предјело или лаган ручак, а најбоље се служи уз свеж хлеб.");
 		chickenSoup.setAuthor(author);
 		chickenSoup.setRating(4.6);
+		chickenSoup.setDinerCount(4);
 		chickenSoup.setCreationDate(new Date());
 		chickenSoup.setOrigin(origin("Србија", "Војводина", "Нови Сад"));
 		setTypes(chickenSoup, typesByName, "ручак", "супа", "мрсна");
@@ -239,8 +243,12 @@ public class DataInitializer implements CommandLineRunner {
 
 		Recipe pancakes = new Recipe();
 		pancakes.setTitle("Палачинке");
+		pancakes.setDescription(
+				"Танке и мекане палачинке од основних састојака, које се брзо спремају за доручак или десерт. "
+				+ "Могу се служити са џемом, кремом, медом или свежим воћем.");
 		pancakes.setAuthor(author);
 		pancakes.setRating(4.8);
+		pancakes.setDinerCount(3);
 		pancakes.setCreationDate(new Date());
 		pancakes.setOrigin(origin("Србија", "Шумадија", "Крагујевац"));
 		setTypes(pancakes, typesByName, "доручак", "десерти", "палачинке", "вегетаријанска");
@@ -256,8 +264,12 @@ public class DataInitializer implements CommandLineRunner {
 
 		Recipe pasta = new Recipe();
 		pasta.setTitle("Паста са пилећим месом и паприком");
+		pasta.setDescription(
+				"Заситна и ароматична паста са сочним пилећим месом, паприком и луком на маслиновом уљу. "
+				+ "Једноставно јело за сваки дан које се спрема за пола сата.");
 		pasta.setAuthor(author);
 		pasta.setRating(4.4);
+		pasta.setDinerCount(4);
 		pasta.setCreationDate(new Date());
 		pasta.setOrigin(origin("Србија", "Војводина", "Нови Сад"));
 		setTypes(pasta, typesByName, "вечера", "главна јела", "тестенина", "мрсна");
@@ -275,8 +287,12 @@ public class DataInitializer implements CommandLineRunner {
 
 		Recipe salad = new Recipe();
 		salad.setTitle("Салата од парадајза и краставца");
+		salad.setDescription(
+				"Освежавајућа летња салата од свежег парадајза, краставца и лука, зачињена маслиновим уљем и сољу. "
+				+ "Лагано веганско предјело које се одлично слаже са печењем и роштиљем.");
 		salad.setAuthor(author);
 		salad.setRating(4.2);
+		salad.setDinerCount(4);
 		salad.setCreationDate(new Date());
 		salad.setOrigin(origin("Србија", "Јужна и Источна Србија", "Ниш"));
 		setTypes(salad, typesByName, "предјела", "салате", "веганска");
