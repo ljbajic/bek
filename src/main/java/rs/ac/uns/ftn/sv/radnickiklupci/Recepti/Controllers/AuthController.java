@@ -37,4 +37,10 @@ public class AuthController {
 		authService.changePassword(auth.getName(), cpdto);
 		return ResponseEntity.ok().build();
 	}
+	
+	@PostMapping("/forgotPassword")
+	public ResponseEntity<Void> ForgotPassword(@RequestBody String email) {
+		authService.forgotPassword(email);
+		return ResponseEntity.ok().build();
+	}
 }
