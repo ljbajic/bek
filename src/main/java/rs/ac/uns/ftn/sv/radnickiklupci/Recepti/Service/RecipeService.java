@@ -38,7 +38,6 @@ import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.AccountRepository;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.IngredientRepository;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.RecipeRepository;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.RecipeTypeRepository;
-import org.springframework.transaction.annotation.Transactional;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.FavoriteRecipeRepository;
 
 @Service
@@ -75,7 +74,7 @@ public class RecipeService {
 						HttpStatus.NOT_FOUND,
 						"Recipe was not found."));
 
-		favoriteRecipeRepository.deleteByRecipe_Id(recipeId);
+		favoriteRecipeRepository.deleteByRecipe(recipe);
 
 		for (Recipe derivedRecipe : recipeRepository.findByOriginal_Id(recipeId)) {
 			derivedRecipe.setOriginal(null);
