@@ -2,6 +2,8 @@ package rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Controllers;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -9,8 +11,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.validation.Valid;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.AdminContentReportDetailsDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.ContentReportDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.PageResponse;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.ReportDecisionDTO;
@@ -40,10 +44,28 @@ public class AdminContentReportController {
         return reportService.listAll(status, pageable);
     }
 
+    @GetMapping("/{reportId}")
+    public AdminContentReportDetailsDTO getDetails(
+            @PathVariable Long reportId) {
+        return reportService.getAdminDetails(reportId);
+    }
+
     @PatchMapping("/{reportId}/decision")
     public ContentReportDTO decide(
             @PathVariable Long reportId,
-            @Valid @RequestBody ReportDecisionDTO request) {
-        return reportService.decide(reportId, request.status());
+            @Valid @RequestBody ReportDecisionDTO request,
+            Authentication authentication) {
+        if (authentication == null
+                || !authentication.isAuthenticated()
+                || "anonymousUser".equals(authentication.getPrincipal())) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Login is required to decide reports.");
+        }
+
+        return reportService.decide(
+                authentication.getName(),
+                reportId,
+                request);
     }
 }

@@ -38,6 +38,7 @@ import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.AccountRepository;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.IngredientRepository;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.RecipeRepository;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.RecipeTypeRepository;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.FavoriteRecipeRepository;
 
 @Service
 public class RecipeService {
@@ -51,6 +52,8 @@ public class RecipeService {
 	IngredientRepository ingredientRepository;
 	@Autowired
 	RecipeTypeRepository recipeTypeRepository;
+	@Autowired
+	FavoriteRecipeRepository favoriteRecipeRepository;
 	
 	private Set<RecipeIngredient> convertIngredients(Recipe recipe, Collection<RecipeIngredientShortDTO> dtos) {
 		Set<RecipeIngredient> ingredients = new HashSet<RecipeIngredient>();
@@ -63,7 +66,7 @@ public class RecipeService {
 		
 		return ingredients;
 	}
-
+  
 	private void applyStepImages(List<RecipeStep> steps, List<MultipartFile> stepImages, List<Integer> stepImageIndexes) {
 		if (stepImages == null || stepImages.isEmpty()) {
 			return;
@@ -213,19 +216,29 @@ public class RecipeService {
 	}
 	
 	@Transactional
-	public void deleteRecipe(Long id, String requesterUsername) {
+	public void deleteRecipe(Recipe r) {
+		favoriteRecipeRepository.deleteByRecipe(r);
+		recipeRepository.removeOriginalRecipeReference(r);
+		recipeRepository.delete(r);
+	}
+	
+	public void deleteOwnRecipe(Long id, String requesterUsername) {
 		Optional<Recipe> optR = recipeRepository.findById(id);
-		if (optR.isEmpty()) {
-			return;
-		}
+		if (optR.isEmpty()) { return; }
 		
 		Recipe r = optR.get();
 		if (!r.getAuthor().getUsername().equals(requesterUsername)) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN);
 		}
 		
-		recipeRepository.removeOriginalRecipeReference(r);
-		recipeRepository.delete(r);
+		deleteRecipe(r);
+	}
+	
+	public void deleteForModeration(Long id) {
+		Optional<Recipe> optR = recipeRepository.findById(id);
+		if (optR.isEmpty()) { return; }
+		Recipe recipe = optR.get();
+		deleteRecipe(recipe);
 	}
 	
 	public RecipeDTO getRecipeDTO(Long id) {

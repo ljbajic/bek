@@ -17,6 +17,9 @@ public interface RecipeRepository
 
     List<Recipe> findTop5ByAuthorOrderByRatingDesc(Account account);
     List<Recipe> findTop5ByAuthorOrderByCreationDateDesc(Account account);
+    List<Recipe> findTop5ByOrderByRatingDesc();
+    List<Recipe> findTop5ByOrderByCreationDateDesc();
+    List<Recipe> findByOriginal_Id(Long originalId);
     Long countByAuthor(Account account);
     
     @Modifying(clearAutomatically = true)

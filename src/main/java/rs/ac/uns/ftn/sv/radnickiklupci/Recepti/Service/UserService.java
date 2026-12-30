@@ -11,6 +11,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.annotation.PostConstruct;
 import rs.ac.uns.ftn.sv.radnickiklupci.Exceptions.BadFormException;
@@ -112,8 +115,43 @@ public class UserService {
 		return fileStorageService.store("profilepics", username + "." + extension, file);
 	}
 	
+	@Transactional
 	public boolean removeProfilePicture(String username) {
-		String extension = accountRepository.findByUsername(username).get().getProfilePictureExtension();
-		return fileStorageService.delete("profilepics", username + "." + extension);
+		Account account = accountRepository.findByUsername(username)
+				.orElseThrow(() -> new ResponseStatusException(
+						HttpStatus.NOT_FOUND,
+						"User was not found."));
+
+		return clearProfilePicture(account);
+	}
+
+	@Transactional
+	public void removeProfilePictureByAccountId(Long accountId) {
+		Account account = accountRepository.findById(accountId)
+				.orElseThrow(() -> new ResponseStatusException(
+						HttpStatus.NOT_FOUND,
+						"User was not found."));
+
+		clearProfilePicture(account);
+	}
+
+	private boolean clearProfilePicture(Account account) {
+		String extension = account.getProfilePictureExtension();
+
+		if (extension != null && !extension.isBlank()) {
+			boolean deleted = fileStorageService.delete(
+					"profilepics",
+					account.getUsername() + "." + extension);
+
+			if (!deleted) {
+				throw new ResponseStatusException(
+						HttpStatus.INTERNAL_SERVER_ERROR,
+						"Profile picture could not be removed.");
+			}
+		}
+
+		account.setProfilePictureExtension(null);
+		accountRepository.save(account);
+		return true;
 	}
 }

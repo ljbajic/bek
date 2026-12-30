@@ -13,7 +13,10 @@ public record ContentReportDTO(
         String reason,
         String reporterUsername,
         LocalDateTime createdAt,
-        ReportStatus status) {
+        ReportStatus status,
+        String decisionReason,
+        LocalDateTime resolvedAt,
+        String resolvedByUsername) {
 
     public static ContentReportDTO from(ContentReport report) {
         return new ContentReportDTO(
@@ -23,6 +26,11 @@ public record ContentReportDTO(
                 report.getReason(),
                 report.getReporter().getUsername(),
                 report.getCreatedAt(),
-                report.getStatus());
+                report.getStatus(),
+                report.getDecisionReason(),
+                report.getResolvedAt(),
+                report.getResolvedBy() == null
+                        ? null
+                        : report.getResolvedBy().getUsername());
     }
 }
