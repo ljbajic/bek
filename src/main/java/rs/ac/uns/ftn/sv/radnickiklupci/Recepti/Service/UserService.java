@@ -32,20 +32,7 @@ public class UserService {
 	@Autowired FavoriteRecipeRepository favoriteRecipeRepository;
 	
 	@Autowired FileStorageService fileStorageService;
-	
-	// Temporary for testing
-	@PostConstruct
-	public void setupLjbajic() {
-		Optional<Account> acc = accountRepository.findByUsername("ljbajic");
-		if (!acc.isEmpty()) {
-			Account account = acc.get();
-			account.setBiography("Collection<Recipe> popular = recipeRepository.findTop5ByAccountOrderByRatingDesc(account);Collection<Recipe> popular = recipeRepository.findTop5ByAccountOrderByRatingDesc(account);Collection<Recipe> popular = recipeRepository.findTop5ByAccountOrderByRatingDesc(account);Collection<Recipe> popular = recipeRepository.findTop5ByAccountOrderByRatingDesc(account);Collection<Recipe> popular = recipeRepository.findTop5ByAccountOrderByRatingDesc(account);Collection<Recipe> popular = recipeRepository.findTop5ByAccountOrderByRatingDesc(account);");
-			account.setRegion("Vojvodina");
-			accountRepository.save(account);
-			accountRepository.flush();
-		}
-	}
-	
+		
 	public PublicUserResponseDTO getAccount(String username, boolean showPrivateInfo) {
 		Optional<Account> acc = accountRepository.findByUsername(username);
 		if (acc.isEmpty()) {

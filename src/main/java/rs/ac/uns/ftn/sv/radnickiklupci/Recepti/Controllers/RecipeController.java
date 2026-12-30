@@ -99,8 +99,13 @@ public class RecipeController {
 	}
 	
 	@GetMapping(value="/{id}")
-	public ResponseEntity<RecipeDTO> getRecipe(@PathVariable Long id) {
-		RecipeDTO dto = recipeService.getRecipeDTO(id);
+	public ResponseEntity<RecipeDTO> getRecipe(@PathVariable Long id, Authentication auth) {
+		String user = null;
+		if (auth != null) {
+			user = auth.getName();
+		}
+		
+		RecipeDTO dto = recipeService.getRecipeDTO(id, user);
 		if (dto == null) {
 			return ResponseEntity.notFound().build();
 		}
@@ -114,5 +119,19 @@ public class RecipeController {
 		}
 		recipeService.deleteOwnRecipe(id, auth.getName());
 		return ResponseEntity.noContent().build();
+	}
+	
+	@PreAuthorize("isAuthenticated()")
+	@PutMapping(value="/{id}/favorite")
+	public ResponseEntity<Void> addFavorite(@PathVariable Long id, Authentication auth) {
+		recipeService.makeFavorite(id, auth.getName());
+		return ResponseEntity.ok(null);
+	}
+	
+	@PreAuthorize("isAuthenticated()")
+	@DeleteMapping(value="/{id}/favorite")
+	public ResponseEntity<Void> removeFavorite(@PathVariable Long id, Authentication auth) {
+		recipeService.removeFavorite(id, auth.getName());
+		return ResponseEntity.ok(null);
 	}
 }
