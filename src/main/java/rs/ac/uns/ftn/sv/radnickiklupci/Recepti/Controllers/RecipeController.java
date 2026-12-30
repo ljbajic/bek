@@ -112,7 +112,7 @@ public class RecipeController {
 		if (auth == null) {
 			return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
 		}
-		recipeService.deleteRecipe(id, auth.getName());
+		recipeService.deleteOwnRecipe(id, auth.getName());
 		return ResponseEntity.noContent().build();
 	}
 }
