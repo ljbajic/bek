@@ -6,19 +6,20 @@ import java.util.List;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.RecipeStep;
 
 public record RecipeUploadDTO(
-		Integer id,
+		Long id,
 		String title,
-//		String imageUrl,
+		Boolean hasImage,
+		String description,
+		Integer dinerCount,
 		// TODO: ove bih realno mogao da kombinujem u RecipeOrigin 
 		String country,
 		String region,
 		String city,
 		Double latitude,
 		Double longitude,
-		Integer dinerCount,
 		Collection<Long> types,
 		Collection<RecipeIngredientShortDTO> ingredients,
-		List<RecipeStep> steps,
+		List<RecipeStepDTO> steps,
 		List<Integer> stepImageIndexes
 		) {
 
