@@ -99,8 +99,13 @@ public class RecipeController {
 	}
 	
 	@GetMapping(value="/{id}")
-	public ResponseEntity<RecipeDTO> getRecipe(@PathVariable Long id) {
-		RecipeDTO dto = recipeService.getRecipeDTO(id);
+	public ResponseEntity<RecipeDTO> getRecipe(@PathVariable Long id, Authentication auth) {
+		String user = null;
+		if (auth != null) {
+			user = auth.getName();
+		}
+		
+		RecipeDTO dto = recipeService.getRecipeDTO(id, user);
 		if (dto == null) {
 			return ResponseEntity.notFound().build();
 		}

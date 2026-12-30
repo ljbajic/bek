@@ -242,12 +242,16 @@ public class RecipeService {
 		deleteRecipe(recipe);
 	}
 	
-	public RecipeDTO getRecipeDTO(Long id) {
-		Optional<Recipe> r = recipeRepository.findById(id);
-		if (r.isEmpty()) {
+	public RecipeDTO getRecipeDTO(Long id, String requesterUsername) {
+		Optional<Recipe> or = recipeRepository.findById(id);
+		if (or.isEmpty()) {
 			return null;
 		}
-		return new RecipeDTO(r.get());
+		Recipe r = or.get();
+		Boolean isFavorite = (requesterUsername != null &&
+				favoriteRecipeRepository.findByUsernameAndRecipeId(requesterUsername, id).isPresent());
+		RecipeDTO dto = new RecipeDTO(r, isFavorite);
+		return dto;
 	}
 	
 	public Resource getHeaderImage(Long id) throws MalformedURLException {
