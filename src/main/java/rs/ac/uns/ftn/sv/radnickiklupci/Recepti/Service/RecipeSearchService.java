@@ -3,6 +3,7 @@ package rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Service;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
+import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
@@ -114,6 +115,30 @@ public class RecipeSearchService {
                 MissingIngredientCount::getRecipeId,
                 MissingIngredientCount::getMissingCount,
                 (left, right) -> left));
+    }
+
+    public List<RecipeSearchResult> getPopularRecipes() {
+        return recipeRepository.findTop5ByOrderByRatingDesc()
+                .stream()
+                .map(this::toSearchResult)
+                .toList();
+    }
+
+    public List<RecipeSearchResult> getNewestRecipes() {
+        return recipeRepository.findTop5ByOrderByCreationDateDesc()
+                .stream()
+                .map(this::toSearchResult)
+                .toList();
+    }
+        
+    private RecipeSearchResult toSearchResult(Recipe recipe) {
+        return new RecipeSearchResult(
+                recipe.getId(),
+                recipe.getTitle(),
+                recipe.getRecipeImage(),
+                recipe.getRating(),
+                null,
+                null);
     }
 
     private void validate(RecipeSearchRequest request) {

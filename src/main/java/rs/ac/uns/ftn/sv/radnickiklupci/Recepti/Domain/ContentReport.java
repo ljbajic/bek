@@ -48,6 +48,15 @@ public class ContentReport {
     @Column(nullable = false, length = 20)
     private ReportStatus status = ReportStatus.NEW;
 
+    @Column(length = 500)
+    private String decisionReason;
+
+    private LocalDateTime resolvedAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "resolved_by_id")
+    private Account resolvedBy;
+
     public ContentReport() {}
 
     @PrePersist
@@ -106,5 +115,29 @@ public class ContentReport {
 
     public void setStatus(ReportStatus status) {
         this.status = status;
+    }
+
+    public String getDecisionReason() {
+        return decisionReason;
+    }
+
+    public void setDecisionReason(String decisionReason) {
+        this.decisionReason = decisionReason;
+    }
+
+    public LocalDateTime getResolvedAt() {
+        return resolvedAt;
+    }
+
+    public void setResolvedAt(LocalDateTime resolvedAt) {
+        this.resolvedAt = resolvedAt;
+    }
+
+    public Account getResolvedBy() {
+        return resolvedBy;
+    }
+
+    public void setResolvedBy(Account resolvedBy) {
+        this.resolvedBy = resolvedBy;
     }
 }

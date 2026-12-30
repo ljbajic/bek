@@ -1,5 +1,7 @@
 package rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Controllers;
 
+import java.util.List;
+
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -9,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.server.ResponseStatusException;
 
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.PageResponse;
@@ -67,5 +70,15 @@ public class RecipeSearchController {
         }
 
         return authentication.getName();
+    }
+
+    @GetMapping("/popular")
+    public List<RecipeSearchResult> popular() {
+        return recipeSearchService.getPopularRecipes();
+    }
+
+    @GetMapping("/newest")
+    public List<RecipeSearchResult> newest() {
+        return recipeSearchService.getNewestRecipes();
     }
 }
