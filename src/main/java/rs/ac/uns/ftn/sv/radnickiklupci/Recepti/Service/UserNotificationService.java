@@ -1,5 +1,6 @@
 package rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Service;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -21,12 +22,15 @@ import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.UserNotificationReposi
 public class UserNotificationService {
     private final UserNotificationRepository notificationRepository;
     private final AccountRepository accountRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public UserNotificationService(
             UserNotificationRepository notificationRepository,
-            AccountRepository accountRepository) {
+            AccountRepository accountRepository,
+            ApplicationEventPublisher eventPublisher) {
         this.notificationRepository = notificationRepository;
         this.accountRepository = accountRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional(readOnly = true)
@@ -75,14 +79,18 @@ public class UserNotificationService {
             String message,
             String relatedEntityType,
             Long relatedEntityId) {
-        return UserNotificationDTO.from(notificationRepository.save(
+        UserNotification saved = notificationRepository.save(
                 new UserNotification(
                         recipient,
                         type,
                         title,
                         message,
                         relatedEntityType,
-                        relatedEntityId)));
+                        relatedEntityId));
+        UserNotificationDTO notification = UserNotificationDTO.from(saved);
+        eventPublisher.publishEvent(new NotificationCreatedEvent(
+                recipient.getUsername(), notification));
+        return notification;
     }
 
     @Transactional
@@ -93,13 +101,17 @@ public class UserNotificationService {
             String relatedEntityType,
             Long relatedEntityId) {
         for (Account admin : accountRepository.findByUserType(UserType.ADMIN)) {
-            notificationRepository.save(new UserNotification(
-                    admin,
-                    type,
-                    title,
-                    message,
-                    relatedEntityType,
-                    relatedEntityId));
+            UserNotification saved = notificationRepository.save(
+                    new UserNotification(
+                            admin,
+                            type,
+                            title,
+                            message,
+                            relatedEntityType,
+                            relatedEntityId));
+            eventPublisher.publishEvent(new NotificationCreatedEvent(
+                    admin.getUsername(),
+                    UserNotificationDTO.from(saved)));
         }
     }
 

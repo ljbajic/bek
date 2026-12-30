@@ -13,9 +13,11 @@ import org.springframework.http.MediaTypeFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
@@ -48,6 +50,21 @@ public class RecipeController {
 		return new ResponseEntity<Long>(res.getId(), HttpStatus.CREATED);
 	}
 	
+	@PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public ResponseEntity<Long> updateRecipe(
+			@PathVariable Long id,
+			@RequestPart("recipe") RecipeUploadDTO recipe,
+			@RequestPart(value = "image", required = false) MultipartFile header,
+			@RequestPart(value = "stepImages", required = false) List<MultipartFile> stepImages,
+			Authentication auth) {
+	if (auth == null) {
+		return new ResponseEntity<Long>(HttpStatus.UNAUTHORIZED);
+	}
+	
+	recipeService.updateRecipe(id, recipe, header, stepImages, auth.getName());
+	return new ResponseEntity<Long>(id, HttpStatus.OK);
+	}
+	
 	@GetMapping(value="/{id}/headerImage")
 	public ResponseEntity<Resource> getHeaderImage(@PathVariable Long id) {
 		try {
@@ -67,6 +84,9 @@ public class RecipeController {
 	public ResponseEntity<Resource> getStepImage(@PathVariable Long id, @PathVariable Integer stepIndex) {
 		try {
 			Resource resource = recipeService.getStepImage(id, stepIndex);
+			if (resource == null) {
+				return ResponseEntity.notFound().build();
+			}
 			MediaType type = MediaTypeFactory.getMediaType(resource)
 					.orElse(MediaType.APPLICATION_OCTET_STREAM);
 	    	return ResponseEntity.ok()
@@ -85,5 +105,14 @@ public class RecipeController {
 			return ResponseEntity.notFound().build();
 		}
 		return ResponseEntity.ok(dto);
+	}
+	
+	@DeleteMapping(value="/{id}")
+	public ResponseEntity<Void> deleteRecipe(@PathVariable Long id, Authentication auth) {
+		if (auth == null) {
+			return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+		}
+		recipeService.deleteRecipe(id, auth.getName());
+		return ResponseEntity.noContent().build();
 	}
 }
