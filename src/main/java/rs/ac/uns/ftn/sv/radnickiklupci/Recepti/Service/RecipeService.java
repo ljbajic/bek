@@ -28,6 +28,7 @@ import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeIngredientShortDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeStepDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeUploadDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Account;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.FavoriteRecipe;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Ingredient;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Recipe;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.RecipeIngredient;
@@ -288,5 +289,30 @@ public class RecipeService {
 		} catch (FileNotFoundException e) {
 			return null;
 		}
+	}
+
+	public void makeFavorite(Long id, String name) {
+		Recipe r = recipeRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Recipe with given id not found."));
+		Account acc = accountRepository.findByUsername(name).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User with given username not found."));
+		if (favoriteRecipeRepository.findByUserAndRecipe(acc, r).isPresent()) {
+			return;
+		}
+		
+		FavoriteRecipe fr = new FavoriteRecipe();
+		fr.setRecipe(r);
+		fr.setUser(acc);
+		fr.setAddedOn(new Date());
+		favoriteRecipeRepository.save(fr);
+	}
+
+	public void removeFavorite(Long id, String name) {
+		Recipe r = recipeRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Recipe with given id not found."));
+		Account acc = accountRepository.findByUsername(name).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User with given username not found."));
+		Optional<FavoriteRecipe> ofr = favoriteRecipeRepository.findByUserAndRecipe(acc, r);
+		if (ofr.isEmpty()) {
+			return;
+		}
+		
+		favoriteRecipeRepository.delete(ofr.get());
 	}
 }

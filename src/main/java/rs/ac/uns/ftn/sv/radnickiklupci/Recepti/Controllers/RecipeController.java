@@ -115,4 +115,18 @@ public class RecipeController {
 		recipeService.deleteOwnRecipe(id, auth.getName());
 		return ResponseEntity.noContent().build();
 	}
+	
+	@PreAuthorize("isAuthenticated()")
+	@PutMapping(value="/{id}/favorite")
+	public ResponseEntity<Void> addFavorite(@PathVariable Long id, Authentication auth) {
+		recipeService.makeFavorite(id, auth.getName());
+		return ResponseEntity.ok(null);
+	}
+	
+	@PreAuthorize("isAuthenticated()")
+	@DeleteMapping(value="/{id}/favorite")
+	public ResponseEntity<Void> removeFavorite(@PathVariable Long id, Authentication auth) {
+		recipeService.removeFavorite(id, auth.getName());
+		return ResponseEntity.ok(null);
+	}
 }
