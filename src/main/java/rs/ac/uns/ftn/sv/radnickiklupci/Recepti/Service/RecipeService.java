@@ -5,8 +5,11 @@ import java.net.MalformedURLException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -19,14 +22,17 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeIngredientShortDTO;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeStepDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.DTOs.RecipeUploadDTO;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Account;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Ingredient;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.Recipe;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.RecipeIngredient;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.RecipeOrigin;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.RecipeStep;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.RecipeType;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.AccountRepository;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.IngredientRepository;
@@ -57,6 +63,34 @@ public class RecipeService {
 		
 		return ingredients;
 	}
+
+	private void applyStepImages(List<RecipeStep> steps, List<MultipartFile> stepImages, List<Integer> stepImageIndexes) {
+		if (stepImages == null || stepImages.isEmpty()) {
+			return;
+		}
+		if (stepImageIndexes == null || stepImageIndexes.size() != stepImages.size()) {
+			throw new ResponseStatusException(
+					HttpStatus.BAD_REQUEST,
+					"Each step image must have a matching step image index.");
+		}
+
+		for (int i = 0; i < stepImages.size(); i++) {
+			MultipartFile file = stepImages.get(i);
+			if (file == null || file.isEmpty()) {
+				continue;
+			}
+			Integer stepIndex = stepImageIndexes.get(i);
+			if (stepIndex == null || stepIndex < 0 || stepIndex >= steps.size()) {
+				throw new ResponseStatusException(
+						HttpStatus.BAD_REQUEST,
+						"Step image index is out of range.");
+			}
+			String filename = fileService.storeWithRandomName("recipes", file);
+			if (filename != null) {
+				steps.get(stepIndex).setImage(filename);
+			}
+		}
+	}
 	
 	public Recipe createNewRecipe(RecipeUploadDTO recipeDto, MultipartFile headerImage, List<MultipartFile> stepImages, String authorUsername) {
 		if (recipeDto.id() != null) {
@@ -72,9 +106,10 @@ public class RecipeService {
 						"Authenticated account was not found."));
 		
 		recipe.setTitle(recipeDto.title());
+		recipe.setDescription(recipeDto.description());
 		recipe.setAuthor(author);
 		recipe.setRating(0.);
-		recipe.setDinerCount(2); // TODO: Ispravi
+		recipe.setDinerCount(recipeDto.dinerCount());
 		recipe.setCreationDate(new Date());
 		
 		if (headerImage != null && !headerImage.isEmpty()) {
@@ -93,42 +128,104 @@ public class RecipeService {
 		
 		Set<RecipeType> types = new HashSet<RecipeType>();
 		for (Long typeId: recipeDto.types()) {
-			Optional<RecipeType> type = recipeTypeRepository.findById(typeId);
-			types.add(type.get());
+			types.add(recipeTypeRepository.findById(typeId).get());
 		}
 		recipe.setTypes(types);
 		
-		if (stepImages != null && !stepImages.isEmpty()) {
-			List<Integer> stepImageIndexes = recipeDto.stepImageIndexes();
-			if (stepImageIndexes == null || stepImageIndexes.size() != stepImages.size()) {
-				throw new ResponseStatusException(
-						HttpStatus.BAD_REQUEST,
-						"Each step image must have a matching step image index.");
-			}
-
-			for (int i = 0; i < stepImages.size(); i++) {
-				MultipartFile file = stepImages.get(i);
-				if (file == null || file.isEmpty()) {
-					continue;
-				}
-				Integer stepIndex = stepImageIndexes.get(i);
-				if (stepIndex == null
-						|| recipeDto.steps() == null
-						|| stepIndex < 0
-						|| stepIndex >= recipeDto.steps().size()) {
-					throw new ResponseStatusException(
-							HttpStatus.BAD_REQUEST,
-							"Step image index is out of range.");
-				}
-				String filename = fileService.storeWithRandomName("recipes", file);
-				if (filename != null) {
-					recipeDto.steps().get(stepIndex).setImage(filename);
-				}
+		List<RecipeStep> steps = new ArrayList<RecipeStep>();
+		if (recipeDto.steps() != null) {
+			for (RecipeStepDTO stepDto : recipeDto.steps()) {
+				steps.add(stepDto.getStep());
 			}
 		}
-		recipe.setSteps(recipeDto.steps());
+		applyStepImages(steps, stepImages, recipeDto.stepImageIndexes());
+		recipe.setSteps(steps);
 		
 		return recipeRepository.save(recipe);
+	}
+	
+	@Transactional
+	public void updateRecipe(Long id, RecipeUploadDTO recipeDto, MultipartFile headerImage, List<MultipartFile> stepImages, String authorUsername) {
+		Recipe recipe = recipeRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+		if (!recipe.getAuthor().getUsername().equals(authorUsername)) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You're not the author of the recipe.");
+		}
+		
+		recipe.setTitle(recipeDto.title());
+		recipe.setDescription(recipeDto.description());
+		recipe.setDinerCount(recipeDto.dinerCount());
+				
+		if (Boolean.FALSE.equals(recipeDto.hasImage())) {
+			recipe.setRecipeImage(null);
+		} else if (headerImage != null && !headerImage.isEmpty()) {
+			String headerUrl = fileService.storeWithRandomName("recipes", headerImage);
+			if (headerUrl != null) {
+				recipe.setRecipeImage(headerUrl);
+			}
+		}
+		
+		recipe.getIngredients().clear();
+		recipeRepository.flush();
+		recipe.getIngredients().addAll(convertIngredients(recipe, recipeDto.ingredients()));
+		RecipeOrigin origin = new RecipeOrigin(recipeDto.country(), recipeDto.region());
+		origin.setCity(recipeDto.city());
+		origin.setLatitude(recipeDto.latitude());
+		origin.setLongitude(recipeDto.longitude());
+		recipe.setOrigin(origin);
+		
+		Set<RecipeType> types = new HashSet<RecipeType>();
+		for (Long typeId: recipeDto.types()) {
+			types.add(recipeTypeRepository.findById(typeId).get());
+		}
+		recipe.setTypes(types);
+
+		List<RecipeStep> oldSteps = recipe.getSteps() == null ? List.of() : recipe.getSteps();
+		Map<String, RecipeStep> oldStepsById = new HashMap<String, RecipeStep>();
+		for (RecipeStep oldStep : oldSteps) {
+			if (oldStep.getId() != null) {
+				oldStepsById.put(oldStep.getId(), oldStep);
+			}
+		}
+		List<RecipeStep> steps = new ArrayList<RecipeStep>();
+		Set<String> seenStepIds = new HashSet<String>();
+		if (recipeDto.steps() != null) {
+			for (RecipeStepDTO stepDto : recipeDto.steps()) {
+				RecipeStep step = stepDto.getStep();
+				RecipeStep oldStep = stepDto.id() == null ? null : oldStepsById.get(stepDto.id());
+				if (oldStep != null) {
+					step.setId(oldStep.getId());
+					if (Boolean.TRUE.equals(stepDto.hasImage())) {
+						step.setImage(oldStep.getImage());
+					}
+				}
+				if (!seenStepIds.add(step.getId())) {
+					throw new ResponseStatusException(
+							HttpStatus.BAD_REQUEST,
+							"Recipe steps must have unique IDs.");
+				}
+				steps.add(step);
+			}
+		}
+		applyStepImages(steps, stepImages, recipeDto.stepImageIndexes());
+		recipe.setSteps(steps);
+
+		recipeRepository.save(recipe);
+	}
+	
+	@Transactional
+	public void deleteRecipe(Long id, String requesterUsername) {
+		Optional<Recipe> optR = recipeRepository.findById(id);
+		if (optR.isEmpty()) {
+			return;
+		}
+		
+		Recipe r = optR.get();
+		if (!r.getAuthor().getUsername().equals(requesterUsername)) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+		}
+		
+		recipeRepository.removeOriginalRecipeReference(r);
+		recipeRepository.delete(r);
 	}
 	
 	public RecipeDTO getRecipeDTO(Long id) {
@@ -161,17 +258,22 @@ public class RecipeService {
 	}
 
 	public Resource getStepImage(Long id, Integer stepIndex) throws MalformedURLException {
-		try {
-			Recipe recipe = recipeRepository.findById(id)
-					.orElseThrow(() -> new ResponseStatusException(
-							HttpStatus.NOT_FOUND,
-							"Recipe with given id not found."));
-			if (recipe.getRecipeImage() != null) {
-				return fileService.load("recipes", recipe.getRecipeImage());				
-			}
-		} catch (FileNotFoundException e) {
-			// prođi do null
+		Recipe recipe = recipeRepository.findById(id)
+				.orElseThrow(() -> new ResponseStatusException(
+						HttpStatus.NOT_FOUND,
+						"Recipe with given id not found."));
+		List<RecipeStep> steps = recipe.getSteps();
+		if (steps == null || stepIndex == null || stepIndex < 0 || stepIndex >= steps.size()) {
+			return null;
 		}
-		return null;
+		String image = steps.get(stepIndex).getImage();
+		if (image == null) {
+			return null;
+		}
+		try {
+			return fileService.load("recipes", image);
+		} catch (FileNotFoundException e) {
+			return null;
+		}
 	}
 }

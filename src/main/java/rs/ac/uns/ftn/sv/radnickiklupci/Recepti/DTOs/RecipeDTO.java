@@ -8,6 +8,7 @@ import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Domain.RecipeOrigin;
 
 public record RecipeDTO(
 		String title,
+		Boolean hasImage,
 		RecipeShortDTO derivedFrom,
 		UserShortDTO author,
 		Double rating,
@@ -24,6 +25,7 @@ public record RecipeDTO(
 	public RecipeDTO(Recipe r) {
 		this(
 			r.getTitle(),
+			r.getRecipeImage() != null,
 			r.getOriginal() != null ? new RecipeShortDTO(r.getOriginal()) : null,
 			new UserShortDTO(r.getAuthor()),
 			r.getRating(),
