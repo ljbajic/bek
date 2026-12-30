@@ -32,6 +32,8 @@ import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.AccountRepository;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.IngredientRepository;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.RecipeRepository;
 import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.RecipeTypeRepository;
+import org.springframework.transaction.annotation.Transactional;
+import rs.ac.uns.ftn.sv.radnickiklupci.Recepti.Repository.FavoriteRecipeRepository;
 
 @Service
 public class RecipeService {
@@ -45,6 +47,8 @@ public class RecipeService {
 	IngredientRepository ingredientRepository;
 	@Autowired
 	RecipeTypeRepository recipeTypeRepository;
+	@Autowired
+	FavoriteRecipeRepository favoriteRecipeRepository;
 	
 	private Set<RecipeIngredient> convertIngredients(Recipe recipe, Collection<RecipeIngredientShortDTO> dtos) {
 		Set<RecipeIngredient> ingredients = new HashSet<RecipeIngredient>();
@@ -56,6 +60,22 @@ public class RecipeService {
 		}
 		
 		return ingredients;
+	}
+
+	@Transactional
+	public void deleteForModeration(Long recipeId) {
+		Recipe recipe = recipeRepository.findById(recipeId)
+				.orElseThrow(() -> new ResponseStatusException(
+						HttpStatus.NOT_FOUND,
+						"Recipe was not found."));
+
+		favoriteRecipeRepository.deleteByRecipe_Id(recipeId);
+
+		for (Recipe derivedRecipe : recipeRepository.findByOriginal_Id(recipeId)) {
+			derivedRecipe.setOriginal(null);
+		}
+
+		recipeRepository.delete(recipe);
 	}
 	
 	public Recipe createNewRecipe(RecipeUploadDTO recipeDto, MultipartFile headerImage, List<MultipartFile> stepImages, String authorUsername) {
